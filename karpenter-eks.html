@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Karpenter on EKS Article</title>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="format-detection" content="telephone=no">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="author" content="">
+	<meta name="keywords" content="">
+	<meta name="description" content="">
+	<link rel="stylesheet" type="text/css" href="css/vendor.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
+	<link rel="stylesheet" type="text/css" href="style.css">
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;700;900&display=swap" rel="stylesheet">
+	<style>
+		.flow-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+		.flow-col { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; text-align: center; }
+		.flow-karpenter { border-color: #5f5fb3; }
+		.flow-title { font-weight: 700; margin-bottom: .75rem; }
+		.flow-karpenter .flow-title { color: #5f5fb3; }
+		.flow-step { border: 1px solid #ccc; border-radius: 6px; padding: .5rem; font-size: .95rem; }
+		.flow-karpenter .flow-step { border-color: #5f5fb3; }
+		.flow-step small { color: #777; }
+		.flow-arrow { line-height: 1.6; color: #999; }
+		.article-table { font-size: .95rem; }
+		@media (max-width: 767px) { .flow-compare { grid-template-columns: 1fr; } }
+	</style>
+</head>
+
+<body class="bg-body homepage post-template">
+	<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+		<defs>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="instagram" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="M11 3.5h1M4.5.5h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm3 10a3 3 0 1 1 0-6a3 3 0 0 1 0 6Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="facebook" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="M7.5 14.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Zm0 0v-8a2 2 0 0 1 2-2h.5m-5 4h5" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="twitter" viewBox="0 0 15 15">
+				<path fill="currentColor"
+					d="m14.478 1.5l.5-.033a.5.5 0 0 0-.871-.301l.371.334Zm-.498 2.959a.5.5 0 1 0-1 0h1Zm-6.49.082h-.5h.5Zm0 .959h.5h-.5Zm-6.99 7V12a.5.5 0 0 0-.278.916L.5 12.5Zm.998-11l.469-.175a.5.5 0 0 0-.916-.048l.447.223Zm3.994 9l.354.353a.5.5 0 0 0-.195-.827l-.159.474Zm7.224-8.027l-.37.336l.18.199l.265-.04l-.075-.495Zm1.264-.94c.051.778.003 1.25-.123 1.606c-.122.345-.336.629-.723 1l.692.722c.438-.42.776-.832.974-1.388c.193-.546.232-1.178.177-2.006l-.998.066Zm0 3.654V4.46h-1v.728h1Zm-6.99-.646V5.5h1v-.959h-1Zm0 .959V6h1v-.5h-1ZM10.525 1a3.539 3.539 0 0 0-3.537 3.541h1A2.539 2.539 0 0 1 10.526 2V1Zm2.454 4.187C12.98 9.503 9.487 13 5.18 13v1c4.86 0 8.8-3.946 8.8-8.813h-1ZM1.03 1.675C1.574 3.127 3.614 6 7.49 6V5C4.174 5 2.421 2.54 1.966 1.325l-.937.35Zm.021-.398C.004 3.373-.157 5.407.604 7.139c.759 1.727 2.392 3.055 4.73 3.835l.317-.948c-2.155-.72-3.518-1.892-4.132-3.29c-.612-1.393-.523-3.11.427-5.013l-.895-.446Zm4.087 8.87C4.536 10.75 2.726 12 .5 12v1c2.566 0 4.617-1.416 5.346-2.147l-.708-.706Zm7.949-8.009A3.445 3.445 0 0 0 10.526 1v1c.721 0 1.37.311 1.82.809l.74-.671Zm-.296.83a3.513 3.513 0 0 0 2.06-1.134l-.744-.668a2.514 2.514 0 0 1-1.466.813l.15.989ZM.222 12.916C1.863 14.01 3.583 14 5.18 14v-1c-1.63 0-3.048-.011-4.402-.916l-.556.832Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="pinterest" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="m4.5 13.5l3-7m-3.236 3a2.989 2.989 0 0 1-.764-2V7A3.5 3.5 0 0 1 7 3.5h1A3.5 3.5 0 0 1 11.5 7v.5a3 3 0 0 1-3 3a2.081 2.081 0 0 1-1.974-1.423L6.5 9m1 5.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="youtube" viewBox="0 0 15 15">
+				<path fill="currentColor"
+					d="m1.61 12.738l-.104.489l.105-.489Zm11.78 0l.104.489l-.105-.489Zm0-10.476l.104-.489l-.105.489Zm-11.78 0l.106.489l-.105-.489ZM6.5 5.5l.277-.416A.5.5 0 0 0 6 5.5h.5Zm0 4H6a.5.5 0 0 0 .777.416L6.5 9.5Zm3-2l.277.416a.5.5 0 0 0 0-.832L9.5 7.5ZM0 3.636v7.728h1V3.636H0Zm15 7.728V3.636h-1v7.728h1ZM1.506 13.227c3.951.847 8.037.847 11.988 0l-.21-.978a27.605 27.605 0 0 1-11.568 0l-.21.978ZM13.494 1.773a28.606 28.606 0 0 0-11.988 0l.21.978a27.607 27.607 0 0 1 11.568 0l.21-.978ZM15 3.636c0-.898-.628-1.675-1.506-1.863l-.21.978c.418.09.716.458.716.885h1Zm-1 7.728a.905.905 0 0 1-.716.885l.21.978A1.905 1.905 0 0 0 15 11.364h-1Zm-14 0c0 .898.628 1.675 1.506 1.863l.21-.978A.905.905 0 0 1 1 11.364H0Zm1-7.728c0-.427.298-.796.716-.885l-.21-.978A1.905 1.905 0 0 0 0 3.636h1ZM6 5.5v4h1v-4H6Zm.777 4.416l3-2l-.554-.832l-3 2l.554.832Zm3-2.832l-3-2l-.554.832l3 2l.554-.832Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="dribble" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+					d="M4.839 1.024c3.346 4.041 5.096 7.922 5.704 12.782M.533 6.82c5.985-.138 9.402-1.083 11.97-4.216M2.7 12.594c3.221-4.902 7.171-5.65 11.755-4.293M14.5 7.5a7 7 0 1 0-14 0a7 7 0 0 0 14 0Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="arrow-right" viewBox="0 0 24 24">
+				<path fill="currentColor"
+					d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="folder" viewBox="0 0 18 18" fill="none">
+				<path
+					d="M14.0946 4.04689H9.56953L9.33895 3.3259C9.18947 2.90285 8.9122 2.53678 8.54555 2.27842C8.1789 2.02006 7.74102 1.8822 7.29258 1.88393H4.00687C3.43356 1.88393 2.88374 2.11181 2.47835 2.51744C2.07296 2.92308 1.84521 3.47324 1.84521 4.04689V13.4197C1.84521 13.9934 2.07296 14.5435 2.47835 14.9492C2.88374 15.3548 3.43356 15.5827 4.00687 15.5827H14.0946C14.6679 15.5827 15.2177 15.3548 15.6231 14.9492C16.0285 14.5435 16.2562 13.9934 16.2562 13.4197V6.20985C16.2562 5.6362 16.0285 5.08604 15.6231 4.68041C15.2177 4.27477 14.6679 4.04689 14.0946 4.04689ZM14.8151 13.4197C14.8151 13.6109 14.7392 13.7943 14.6041 13.9295C14.469 14.0648 14.2857 14.1407 14.0946 14.1407H4.00687C3.81577 14.1407 3.63249 14.0648 3.49736 13.9295C3.36223 13.7943 3.28632 13.6109 3.28632 13.4197V4.04689C3.28632 3.85567 3.36223 3.67229 3.49736 3.53707C3.63249 3.40186 3.81577 3.3259 4.00687 3.3259H7.29258C7.44364 3.32551 7.591 3.37264 7.71384 3.46061C7.83667 3.54859 7.92877 3.67297 7.97711 3.81617L8.3662 4.99859C8.41454 5.1418 8.50664 5.26618 8.62947 5.35415C8.75231 5.44213 8.89967 5.48925 9.05073 5.48886H14.0946C14.2857 5.48886 14.469 5.56483 14.6041 5.70004C14.7392 5.83525 14.8151 6.01863 14.8151 6.20985V13.4197Z"
+					fill="black" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="clock" viewBox="0 0 18 18" fill="none">
+				<path
+					d="M11.0931 9.19042L9.58134 8.3173V5.12838C9.58134 4.93716 9.50543 4.75377 9.3703 4.61856C9.23517 4.48335 9.05189 4.40739 8.86079 4.40739C8.66969 4.40739 8.48641 4.48335 8.35128 4.61856C8.21615 4.75377 8.14024 4.93716 8.14024 5.12838V8.73331C8.14024 8.85987 8.17354 8.9842 8.23678 9.0938C8.30002 9.2034 8.39098 9.29441 8.50051 9.35769L10.3725 10.4392C10.4545 10.4873 10.5452 10.5186 10.6393 10.5315C10.7335 10.5444 10.8292 10.5385 10.9211 10.5142C11.013 10.4899 11.0991 10.4477 11.1746 10.3899C11.2501 10.3322 11.3134 10.26 11.3609 10.1777C11.4084 10.0953 11.4392 10.0044 11.4515 9.91012C11.4637 9.81583 11.4572 9.72004 11.4323 9.62828C11.4074 9.53652 11.3646 9.45059 11.3064 9.37544C11.2482 9.3003 11.1757 9.23741 11.0931 9.19042ZM8.86079 1.52344C7.43567 1.52344 6.04256 1.94629 4.85762 2.73852C3.67268 3.53075 2.74913 4.65678 2.20376 5.97421C1.6584 7.29165 1.5157 8.74131 1.79373 10.1399C2.07175 11.5385 2.75801 12.8231 3.76572 13.8315C4.77343 14.8398 6.05733 15.5265 7.45506 15.8047C8.8528 16.0828 10.3016 15.9401 11.6182 15.3944C12.9349 14.8487 14.0602 13.9246 14.852 12.7389C15.6437 11.5532 16.0663 10.1593 16.0663 8.73331C16.0642 6.82178 15.3044 4.98914 13.9535 3.63748C12.6027 2.28582 10.7712 1.52554 8.86079 1.52344ZM8.86079 14.5012C7.7207 14.5012 6.60621 14.1629 5.65826 13.5291C4.7103 12.8954 3.97146 11.9945 3.53517 10.9406C3.09887 9.88665 2.98472 8.72691 3.20714 7.60805C3.42956 6.48919 3.97857 5.46145 4.78474 4.65479C5.5909 3.84814 6.61802 3.2988 7.73621 3.07624C8.8544 2.85369 10.0134 2.96791 11.0667 3.40447C12.12 3.84103 13.0203 4.58031 13.6537 5.52884C14.2871 6.47737 14.6252 7.59253 14.6252 8.73331C14.6233 10.2625 14.0154 11.7284 12.9347 12.8097C11.8541 13.891 10.389 14.4993 8.86079 14.5012Z"
+					fill="black" />
+			</symbol>
+		</defs>
+	</svg>
+
+	<a class="menu-btn"><span></span></a>
+
+	<div class="container-fluid">
+
+		<header id="header-nav" class="col-lg-2 position-fixed px-5 bg-body h-100">
+			<div class="header-wrap d-flex flex-column justify-content-between h-100">
+				<div class="navigation">
+					<div class="site-logo mt-5">
+						<a href="index.html">
+							<img src="images/main-logo.png" alt="logo" class="img-fluid">
+						</a>
+					</div>
+
+					<nav id="one-page-menu" class="vertical-menu my-5">
+						<ul class="menu-list list-unstyled">
+							<li><a href="index.html#billboard" class="nav-link">Home</a></li>
+							<li><a href="index.html#biodata" class="nav-link">Biodata</a></li>
+							<li><a href="index.html#experience" class="nav-link">Experience</a></li>
+							<li><a href="index.html#portfolio" class="nav-link">Articles</a></li>
+							<li><a href="index.html#contact" class="nav-link">Contact</a></li>
+							<li>
+								<a class="nav-link btn-toggle d-flex justify-content-between align-items-center collapsed"
+									data-bs-toggle="collapse" data-bs-target="#pages-collapse" aria-expanded="false">
+									Pages
+								</a>
+								<div id="pages-collapse" class="collapse">
+									<ul class="list-unstyled py-3">
+										<li>
+											<a href="mesos-aurora.html">Mesos Aurora</a>
+										</li>
+										<li>
+											<a href="k8s-versions.html">K8s Versions</a>
+										</li>
+										<li>
+											<a href="kafka-partition-consumer.html">Kafka Partition count & Consumers</a>
+										</li>
+                    					<li>
+											<a href="k8s-TF-upgrade.html">K8s Upgrade using TF</a>
+										</li>
+                    					<li>
+											<a href="prometheus-federation.html">Prometheus Federation</a>
+										</li>
+                    					<li>
+											<a href="karpenter-eks.html">Karpenter on EKS</a>
+										</li>
+										<!-- <li>
+											<a href="blog.html">Blog <span class="badge bg-primary">PRO</span></a>
+										</li> -->
+									</ul>
+								</div>
+							</li>
+						</ul>
+					</nav>
+				</div>
+				<div class="mt-5">
+					<div class="email-links">
+						<a href="mailto:akki2790@gmail.com" class="py-3 my-3 border-bottom d-flex">akki2790@gmail.com</a>
+					</div>
+					<!-- <ul class="list-unstyled d-flex justify-content-start flex-wrap gap-3">
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#facebook"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#twitter"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#youtube"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#pinterest"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#instagram"></use>
+								</svg>
+							</a>
+						</li>
+					</ul> -->
+				</div>
+			</div>
+		</header>
+
+		<main class="col-lg-10 offset-lg-2">
+			<div class="container">
+				<div class="row justify-content-center">
+					<div class="col-lg-8">
+
+						<section class="pt-5 mt-5" data-aos="fade-up">
+							<div class="post-meta d-flex gap-3 my-4">
+								<span class="post-category">
+									<svg width="16" height="16" viewBox="0 0 24 24">
+										<use xlink:href="#folder"></use>
+									</svg>
+									Blog </span>
+								<span class="meta-day">
+									<svg width="16" height="16" viewBox="0 0 24 24">
+										<use xlink:href="#clock"></use>
+									</svg>18-10-2025 </span>
+							</div>
+							<h1 class="display-4 txt-fx slide-up">Karpenter on EKS: From Node Groups to Groupless Autoscaling</h1>
+							<img src="images/karpenter-logo.png" alt="Karpenter logo" class="img-fluid my-4" style="max-height: 220px;">
+						</section>
+
+						<article class="post-item" data-aos="fade-up" data-aos-delay="100">
+
+							<div class="post-content py-5">
+								<div class="post-description">
+									<h3 class="info-title">Introduction</h3>
+									<p>Every pod in Kubernetes needs a node. On EKS, unless the pod runs on Fargate, that node is an EC2 instance that someone, or something, decided to launch. For years that decision ran through Auto Scaling Groups: a fixed list of instance types per group, Cluster Autoscaler nudging the group's desired capacity, and a lot of Terraform to keep the groups in shape.</p>
+									<p>Karpenter changed that model. It skips node groups entirely and launches the instance that fits the pods waiting to run, then keeps reshaping the fleet as those pods come and go. Karpenter is open source, and it is also the engine behind EKS Auto Mode.</p>
+									<p>This article walks through how node provisioning worked before Karpenter, where that model broke down, and what Karpenter does differently.</p>
+									<h5>Why node provisioning matters</h5>
+									<ul class="inner-list">
+										<li><strong>It decides how fast pods start:</strong> a pod that cannot be scheduled waits until a node with room for it exists. Slow provisioning turns a traffic spike into queued requests.</li>
+										<li><strong>It decides most of the bill:</strong> on most EKS clusters, compute is the largest line item. Idle capacity and poorly sized instances are paid for every hour they run.</li>
+										<li><strong>It decides how disruptive maintenance is:</strong> AMI updates, Kubernetes upgrades and Spot interruptions all replace nodes. How nodes are replaced decides whether workloads notice.</li>
+									</ul>
+									<h3 class="info-title">Before Karpenter: node groups</h3>
+									<p>Before Karpenter, EKS gave you three ways to run pods: self-managed node groups, managed node groups and Fargate. The first two are both built on EC2 Auto Scaling Groups, and that shared foundation is where most of the limitations come from.</p>
+									<h5>Self-managed node groups</h5>
+									<p>A self-managed node group is an ASG you build and own. You write the launch template, pick the EKS-optimized AMI, pass the bootstrap script the cluster name and endpoint, and map the node's IAM role into the cluster so the kubelet can join.</p>
+									<ul class="inner-list">
+										<li><strong>Full control:</strong> any AMI, any user data, any instance type the ASG supports.</li>
+										<li><strong>Full responsibility:</strong> EKS does not know these nodes belong to a group. An AMI update means a new launch template version and an ASG instance refresh, and draining the old nodes safely is your problem, not AWS's.</li>
+										<li><strong>Lifecycle hooks are on you:</strong> to drain a node before the ASG terminates it, you wire up lifecycle hooks, an EventBridge rule and something like the AWS Node Termination Handler.</li>
+									</ul>
+									<h5>EKS managed node groups</h5>
+									<p>Managed node groups (MNGs) arrived in late 2019 to take that undifferentiated work away. Under the hood, a managed node group is still an EC2 Auto Scaling group in your account, but EKS creates it and manages it for you: it owns the launch template defaults, joins the nodes, and knows how to update them.</p>
+									<p>An MNG version update runs in four phases: setup, scale up, upgrade and scale down. EKS points the ASG at a new launch template version, then scales the group up by the larger of <code>maxUnavailable</code> and up to twice the number of Availability Zones the group spans. It cordons and drains old nodes up to <code>maxUnavailable</code> at a time, waits 60 seconds after eviction, and terminates them. If pods do not leave a node within 15 minutes, the update fails with <code>PodEvictionFailure</code> unless you set the force flag.</p>
+									<p>This was a real improvement. But an MNG is still an ASG underneath, with one launch template, a fixed list of instance types and a desired capacity that something else has to change.</p>
+									<h5>Fargate</h5>
+									<p>Fargate removed nodes from the picture: each pod runs in its own isolated micro-VM, sized from the pod's requests. That suits small, isolated workloads, but every pod pays for its own VM. There are no DaemonSets, no GPUs and no privileged containers, so it never became a general answer for a cluster's main workloads.</p>
+									<h3 class="info-title">How Cluster Autoscaler worked with node groups</h3>
+									<p>Node groups do not scale themselves. On EKS the job fell to <strong>Cluster Autoscaler</strong> (CA), the upstream Kubernetes autoscaler, running as a Deployment in the cluster. CA does not launch instances. It only changes the desired capacity of ASGs it is allowed to manage, and the ASG does the rest.</p>
+									<h5>The scale-up loop</h5>
+									<ol class="inner-list">
+										<li><strong>Find pending pods:</strong> every 10 seconds by default, CA looks for pods the scheduler marked unschedulable.</li>
+										<li><strong>Simulate each node group:</strong> for every ASG, CA builds a template node and simulates whether the pending pods would fit on a new node from that group.</li>
+										<li><strong>Pick a group:</strong> if several groups would help, an <em>expander</em> chooses one. The default is <code>least-waste</code>; others include <code>random</code>, <code>most-pods</code>, <code>least-nodes</code> and <code>priority</code>.</li>
+										<li><strong>Bump the ASG:</strong> CA raises that ASG's desired capacity. The ASG launches an instance from its launch template, the node bootstraps and joins, and the scheduler finally places the pod.</li>
+									</ol>
+									<p>Scale-down runs on the same loop. A node becomes a candidate when its pods' requests fall below 50% of its allocatable CPU and memory, and it is removed only after it has been unneeded for 10 minutes and its pods fit elsewhere.</p>
+									<h5>The assumption underneath</h5>
+									<p>CA's whole model rests on one assumption, stated plainly in its FAQ: every machine in a node group has <strong>identical capacity and the same labels</strong>. The template node is a stand-in for every node the group could ever produce.</p>
+									<p>That assumption shaped how everyone built clusters:</p>
+									<ul class="inner-list">
+										<li><strong>Mixed instance types had to match:</strong> an ASG with a mixed instances policy could list several instance types, but CA expects them to have the same CPU and memory. When overrides exist, CA sizes the template from the first instance type only.</li>
+										<li><strong>Scaling from zero needed tags:</strong> an empty ASG has no node to copy, so CA reads labels, taints and resources from <code>k8s.io/cluster-autoscaler/node-template/...</code> tags on the ASG. A missing taint tag could launch a node the pending pod could not use.</li>
+										<li><strong>Discovery needed tags too:</strong> CA only manages ASGs that carry the auto-discovery tags. An untagged group is invisible to it.</li>
+									</ul>
+									<h3 class="info-title">The limitations of the node-group model</h3>
+									<p>None of these problems came from a bug. They came from the shape of the model: Kubernetes knows what each pod needs, but the decision about which instance to launch was made ahead of time, by a human, in a launch template.</p>
+									<h5>Node group sprawl</h5>
+									<p>Because a group can only produce one shape of node, every new requirement meant a new group. A typical cluster ended up with groups per instance family, per architecture (x86 and Graviton), per capacity type (On-Demand and Spot), per Availability Zone for zonal storage, and per team that needed a taint. Each group was another launch template, another set of CA tags and another thing to refresh during an upgrade.</p>
+									<h5>Instance choice frozen in Terraform</h5>
+									<p>The instance types a workload could land on were whatever someone wrote into the node group months earlier. New, cheaper instance generations went unused until someone edited the group and rolled it.</p>
+									<p>The problem was not that an ASG could hold only one instance type. With a mixed instances policy, an ASG can list up to 40 instance types, from different series (such as <code>c</code>, <code>m</code> and <code>r</code>) and even across x86 and Graviton. The problem was that nothing chose among those types based on the pods:</p>
+									<ul class="inner-list">
+										<li><strong>The ASG chooses by price and capacity, not by pods.</strong> When asked for one more instance, it picks from its list using its allocation strategy and never looks at the pod that is waiting. A pod that needs 30 GiB of memory can get a <code>c5.xlarge</code> with 8 GiB because that was the cheapest type available, and stay pending.</li>
+										<li><strong>Cluster Autoscaler can only plan with one shape per group.</strong> It sizes its template node from a single instance type in the group. If a group mixes sizes, CA cannot predict which one the ASG will launch, so the guidance was to keep every type in a group at the same vCPU and memory, and to create another group for every other shape.</li>
+									</ul>
+									<p>So the flexibility existed in the ASG, but neither the ASG nor the autoscaler in front of it could use it to fit the workload. In practice, a pod requesting 14 GiB of memory landed on a 32 GiB node simply because that was the group that fit. Karpenter makes the opposite choice: it starts from the pods and picks the instance type to match.</p>
+									<h5>Bin packing was approximate</h5>
+									<p>CA picks a group, not an instance. With matching instance types per group, the expander chooses among a handful of pre-built shapes, so the result is the best available group rather than the best-fitting instance. Leftover headroom on every node added up across a fleet.</p>
+									<h5>Scaling went through two control loops</h5>
+									<p>CA decides, the ASG acts, and the two are only loosely coupled. CA writes a desired capacity and waits; the ASG launches on its own schedule; CA learns the outcome by watching nodes register, with up to 15 minutes allowed before it gives up on a node. When a Spot pool or instance type had no capacity, the failure surfaced late and indirectly, and CA had to back off that group before trying another.</p>
+									<h5>Scale-down was conservative</h5>
+									<p>CA removes nodes one candidate at a time, and only when one is under the utilization threshold and its pods fit elsewhere. It does not ask whether three half-empty nodes could be replaced by one smaller, cheaper node. Clusters tended to drift into fragmentation after every traffic peak.</p>
+									<h5>Node upgrades were a separate workflow</h5>
+									<p>Scaling and lifecycle were different tools. CA scaled; MNG updates or ASG instance refreshes replaced nodes for new AMIs; the Node Termination Handler handled Spot interruptions. Each had its own pacing and its own idea of when a node was safe to remove, and they did not coordinate with each other.</p>
+									<h3 class="info-title">What Karpenter does differently</h3>
+									<p>Karpenter turns the old model around. Instead of choosing a node group and hoping its instances fit, it looks at the pods that are waiting and launches the instance that fits them. There are no ASGs, no launch templates to maintain per group and no desired capacity in between.</p>
+<div class="flow-compare my-4">
+  <div class="flow-col">
+    <div class="flow-title">Cluster Autoscaler + node groups</div>
+    <div class="flow-step">Pending pod</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">CA simulates a template node per node group</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">Expander picks a group<br><small>instance types fixed in the launch template</small></div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">CA raises the ASG&rsquo;s desired capacity</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">ASG launches an instance from its list</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">Node joins, pod is scheduled</div>
+  </div>
+  <div class="flow-col flow-karpenter">
+    <div class="flow-title">Karpenter</div>
+    <div class="flow-step">Pending pods (batched)</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">Pod requirements &cap; NodePool constraints</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">Set of instance types that fit<br><small>computed from the pods themselves</small></div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">NodeClaim &rarr; EC2 Fleet API call</div><div class="flow-arrow">&darr;</div>
+    <div class="flow-step">Node joins, pod is scheduled</div>
+  </div>
+</div>
+									<p>Both paths start with the same pending pod. Cluster Autoscaler can only choose among groups whose instance types were fixed ahead of time; Karpenter computes the instance types from the pods themselves and launches directly.</p>
+									<h5>Groupless provisioning</h5>
+									<ol class="inner-list">
+										<li><strong>Watch for pending pods:</strong> Karpenter watches for pods the scheduler cannot place.</li>
+										<li><strong>Batch them:</strong> it waits until no new pending pods arrive for 1 second, or 10 seconds at most, so a burst of replicas is solved as one problem rather than one node per pod.</li>
+										<li><strong>Solve for requirements:</strong> it combines each pod's requests with its node selectors, affinities, tolerations and topology spread constraints, then intersects them with what the NodePool allows. The result is a set of instance types that would all work.</li>
+										<li><strong>Launch directly:</strong> Karpenter calls the EC2 Fleet API with that whole set of instance types and Availability Zones, and lets EC2 choose from the pools that have capacity. On-Demand favours the lowest price; Spot uses price-capacity-optimized allocation.</li>
+										<li><strong>Track the launch:</strong> Karpenter records each launch as a <strong>NodeClaim</strong> and remembers which pending pods it is for, so it does not launch more capacity for them while the node boots. The scheduler places them once the node is ready.</li>
+									</ol>
+									<p>Because the instance list is computed per batch, a pod asking for 14 GiB lands on something close to 14 GiB, and a burst of 200 small pods lands on a few large instances. A failed launch in one pool is just another pool to skip in the same Fleet request, not a whole node group to back off from.</p>
+									<h5>Why Karpenter scales faster</h5>
+									<p>The speed comes from removing steps between a pending pod and a running instance, not from EC2 booting any faster.</p>
+									<ul class="inner-list">
+										<li><strong>One controller instead of two systems:</strong> Cluster Autoscaler writes a desired capacity and waits for the ASG to act on it. Karpenter records its decision as a NodeClaim in the Kubernetes API, and its own controller turns that NodeClaim into an EC2 launch request straight away. There is no ASG in between, and Karpenter knows the outcome of the launch as soon as EC2 returns it.</li>
+										<li><strong>Capacity errors cost seconds, not minutes:</strong> a single EC2 Fleet request lists many instance types across several Availability Zones, so a pool with no capacity is simply skipped. With node groups, a group that could not launch had to be backed off before Cluster Autoscaler tried another.</li>
+										<li><strong>Bursts are solved at once:</strong> batching turns a scale-out of many replicas into one provisioning decision and a few right-sized nodes, rather than a node at a time as each simulation round completes.</li>
+										<li><strong>No duplicate launches while nodes boot:</strong> Karpenter tracks which pending pods each in-flight NodeClaim is meant for, so the next batch does not launch more capacity for the same pods. The scheduler places them as soon as the node is ready.</li>
+										<li><strong>No template guesswork:</strong> Karpenter knows each instance type's real capacity, so it does not launch a node from a mis-tagged or mis-sized group that turns out not to fit the pod.</li>
+									</ul>
+									<h5>Two objects instead of many groups</h5>
+									<p>Configuration is split into what a node may be and how it is built.</p>
+									<ul class="inner-list">
+										<li><strong>NodePool:</strong> the constraints. Which instance categories, families, sizes, architectures, zones and capacity types are allowed; which taints and labels nodes carry; resource limits for the pool; and the disruption policy.</li>
+										<li><strong>EC2NodeClass:</strong> the AWS details. The node IAM role, the subnets and security groups (found by tag), the AMI, block devices and user data.</li>
+									</ul>
+									<p>A single NodePool replaces what used to be a dozen node groups:</p>
+									<pre><code>apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+      requirements:
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["c", "m", "r"]
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["5"]
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64", "arm64"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["spot", "on-demand"]
+      expireAfter: 720h
+  limits:
+    cpu: 1000
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+    budgets:
+      - nodes: 10%
+---
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  role: KarpenterNodeRole-my-cluster
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: my-cluster
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: my-cluster
+  amiSelectorTerms:
+    - alias: al2023@v20240807</code></pre>
+									<p>This pool allows compute, general purpose and memory-optimized families from generation 6 onward, on both x86 and Graviton, Spot or On-Demand. Karpenter picks among hundreds of instance types for each batch, and a workload narrows that further with an ordinary node selector, such as <code>karpenter.sh/capacity-type: on-demand</code>.</p>
+									<h5>Side by side</h5>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead><tr><th></th><th>Cluster Autoscaler + node groups</th><th>Karpenter</th></tr></thead><tbody>
+									<tr><th scope="row">Unit of scaling</th><td>A node group (ASG)</td><td>A single instance (NodeClaim)</td></tr>
+									<tr><th scope="row">Instance choice</th><td>Fixed in each launch template</td><td>Computed per batch from pod requirements</td></tr>
+									<tr><th scope="row">How it launches</th><td>Raises ASG desired capacity</td><td>Calls the EC2 Fleet API directly</td></tr>
+									<tr><th scope="row">Capacity errors</th><td>Back off the group, try another</td><td>Skip the pool within the same request</td></tr>
+									<tr><th scope="row">Scale-down</th><td>One under-used node at a time</td><td>Consolidation: delete or replace with cheaper nodes</td></tr>
+									<tr><th scope="row">AMI and config changes</th><td>MNG update or ASG instance refresh</td><td>Drift: replaced automatically, under budgets</td></tr>
+									<tr><th scope="row">Spot interruptions</th><td>Separate Node Termination Handler</td><td>Built in, via an SQS interruption queue</td></tr>
+									<tr><th scope="row">Configuration</th><td>Many groups, many tags</td><td>A few NodePools and EC2NodeClasses</td></tr>
+									</tbody></table></div>
+									<h3 class="info-title">Consolidation, drift and disruption budgets</h3>
+									<p>Launching the right node is half of Karpenter. The other half is that it keeps managing the node after launch: it removes nodes that are no longer needed, replaces nodes that no longer match their configuration, and paces all of it with budgets. With node groups, these were three separate tools.</p>
+									<h5>Graceful and forceful disruption</h5>
+									<p>Karpenter sorts every reason to remove a node into two kinds:</p>
+									<ul class="inner-list">
+										<li><strong>Graceful:</strong> consolidation, drift and node auto repair. These are rate-limited by disruption budgets, and Karpenter launches any replacement and waits for it to be ready before draining the old node.</li>
+										<li><strong>Forceful:</strong> expiration and interruption. These start draining immediately, without waiting for a replacement, and budgets do not limit them. PodDisruptionBudgets still apply to the pods being evicted.</li>
+									</ul>
+									<h5>Consolidation</h5>
+									<p>Consolidation is the answer to CA's conservative scale-down. Karpenter tries three things, in this order:</p>
+									<ol class="inner-list">
+										<li><strong>Empty nodes:</strong> delete every empty node, in parallel.</li>
+										<li><strong>Multi-node:</strong> delete two or more nodes together, possibly launching one cheaper node to take their pods.</li>
+										<li><strong>Single-node:</strong> delete one node, possibly replacing it with one cheaper node.</li>
+									</ol>
+									<p>A node is replaced only when its pods fit on the free capacity of other nodes plus one lower-priced node. So three half-empty <code>m6i.2xlarge</code> nodes can become one <code>m6i.4xlarge</code>, or a large node left behind after a peak can shrink to a smaller one. The policy is set per NodePool: <code>WhenEmpty</code> only removes empty nodes, <code>WhenEmptyOrUnderutilized</code> does all three, and <code>consolidateAfter</code> sets how long a node must be stable before it becomes a candidate.</p>
+									<p>For Spot, deleting nodes is on by default. Replacing one Spot node with a cheaper Spot node sits behind the <code>SpotToSpotConsolidation</code> feature gate, and the single-node version needs at least 15 instance type options so Karpenter does not chase the cheapest, most interruptible pool.</p>
+									<h5>Drift</h5>
+									<p>Drift replaces the MNG update and the ASG instance refresh. A NodeClaim is drifted when it no longer matches its NodePool or EC2NodeClass: a change to the NodePool's requirements, or to the EC2NodeClass's subnets, security groups or AMI selector. Behavioral fields such as <code>limits</code>, <code>weight</code> and <code>disruption</code> do not cause drift.</p>
+									<p>The AMI is the case that matters most. With <code>amiSelectorTerms</code> set to <code>al2023@latest</code>, every new EKS AMI release drifts every node, so the Karpenter docs recommend pinning a version such as <code>al2023@v20240807</code> in production and promoting it through lower environments first. Upgrading nodes becomes a one-line change to the EC2NodeClass.</p>
+									<h5>Expiration and interruption</h5>
+									<ul class="inner-list">
+										<li><strong>Expiration:</strong> <code>expireAfter</code> on the NodePool sets the maximum lifetime of a node, 720 hours (30 days) by default. Once a node is older, Karpenter drains it immediately. Paired with <code>terminationGracePeriod</code>, the maximum time a drain may take before remaining pods are force-deleted, it puts an absolute ceiling on node age.</li>
+										<li><strong>Interruption:</strong> given an SQS queue fed by EventBridge rules, Karpenter taints and drains nodes ahead of Spot interruption warnings, scheduled maintenance and instance stop or terminate events, and starts a replacement as soon as a Spot warning arrives. This replaces the Node Termination Handler.</li>
+									</ul>
+									<h5>Disruption budgets</h5>
+									<p>Budgets set how many of a NodePool's nodes may be voluntarily disrupted at once. Each budget has a <code>nodes</code> value (a count or a percentage, rounded up), and can be limited to certain <code>reasons</code> (<code>Drifted</code>, <code>Underutilized</code>, <code>Empty</code>, <code>Unhealthy</code>) or to a time window with a cron <code>schedule</code> and a <code>duration</code>. When several budgets apply, the most restrictive wins. With no budgets set, the default is <code>nodes: 10%</code>.</p>
+									<p>That is how a maintenance window works. Because the most restrictive active budget wins, a window is written as a block that is active for the rest of the week. These budgets allow drift and consolidation only from 02:00 to 06:00 UTC on Wednesdays, while empty nodes can go at any time:</p>
+									<pre><code>disruption:
+  consolidationPolicy: WhenEmptyOrUnderutilized
+  consolidateAfter: 5m
+  budgets:
+    # Up to 20% of nodes at once, but only when the block below is inactive
+    - nodes: "20%"
+      reasons: ["Drifted", "Underutilized"]
+    # Block from Wednesday 06:00 UTC for 164h, until the next Wednesday 02:00
+    - nodes: "0"
+      reasons: ["Drifted", "Underutilized"]
+      schedule: "0 6 * * wed"
+      duration: 164h
+    # Empty nodes can always be removed
+    - nodes: "100%"
+      reasons: ["Empty"]</code></pre>
+									<p>One caution: a budget window applies to the whole NodePool and knows nothing about other node changes. If it opens on the same day as a refresh of another node group, two sets of nodes change at once, and the real cause of an incident can hide behind the more obvious change.</p>
+									<h5>Protecting individual pods</h5>
+									<p>The <code>karpenter.sh/do-not-disrupt: &quot;true&quot;</code> annotation on a pod stops Karpenter from consolidating or drifting the node it runs on; a duration such as <code>&quot;30m&quot;</code> protects it only for that long after it starts. It suits batch jobs and long-running builds. It does not stop expiration, interruption or a manual delete, and a NodeClaim's <code>terminationGracePeriod</code> lets drift proceed past it.</p>
+									<h3 class="info-title">Running Karpenter alongside a static node group</h3>
+									<p>Karpenter can replace most of a cluster's node groups, but it should not replace all of them. A common, deliberate pattern is to keep one small, static node group next to it.</p>
+									<h5>The bootstrap problem</h5>
+									<p>Karpenter is a pod. It cannot launch the node it needs to run on, and it should not run on a node it might decide to consolidate. The same goes for the components every other node depends on. A few scenarios show what goes wrong when they run on Karpenter nodes:</p>
+									<ul class="inner-list">
+										<li><strong>Every Karpenter node is lost at once:</strong> a wave of Spot interruptions in one pool, a zone outage, or a NodePool scaled to zero removes the nodes the Karpenter controller was running on. Its pods go pending, and the only component that could launch a node for them is one of those pending pods. The cluster cannot recover until someone adds capacity by hand.</li>
+										<li><strong>Karpenter consolidates its own node:</strong> the node running the controller is underutilized, so Karpenter drains it. The controller is evicted partway through the disruption it started, and until a replica is running again, nothing provisions capacity for pending pods.</li>
+										<li><strong>CoreDNS moves while Karpenter needs it:</strong> consolidation or drift evicts CoreDNS replicas while applications are resolving names, and lookups fail during the move. Karpenter itself resolves the EC2, SQS and pricing API endpoints through cluster DNS by default, so if CoreDNS is down and needs a new node, Karpenter may not be able to reach EC2 to launch one.</li>
+										<li><strong>The load balancer controller is mid-eviction during a rollout:</strong> in IP target mode, the AWS Load Balancer Controller registers pod IPs with target groups. If it is being rescheduled while consolidation moves application pods, new pods are not registered and old IPs stay in the target group, so the load balancer sends traffic to pods that no longer exist.</li>
+									</ul>
+									<p>Keeping these components on nodes Karpenter does not manage breaks every one of these loops: they stay up while Karpenter reshapes the rest of the cluster.</p>
+									<p>The usual split is two kinds of nodes:</p>
+									<ul class="inner-list">
+										<li><strong>Static nodes:</strong> a small node group, self-managed or managed, for the components that must be running before Karpenter can create anything: the Karpenter controller itself, CoreDNS, and controllers such as the AWS Load Balancer Controller and the Amazon EBS CSI driver. These are pinned to the static group and never run on Karpenter nodes.</li>
+										<li><strong>Karpenter nodes:</strong> everything else. Application workloads land on nodes Karpenter launches from its NodePools, sized to whatever is pending.</li>
+									</ul>
+									<p>The static group is small and rarely changes, so it costs little to keep. Everything that scales with traffic runs on Karpenter nodes.</p>
+									<h5>What a self-managed install needs</h5>
+									<p>Running Karpenter yourself, rather than through EKS Auto Mode, means owning the pieces around the controller:</p>
+									<ul class="inner-list">
+										<li><strong>IAM:</strong> a controller role (through IRSA or EKS Pod Identity) that can call EC2 Fleet, describe instances and pricing, and pass the node role, plus the node role itself with access to join the cluster.</li>
+										<li><strong>Discovery tags:</strong> <code>karpenter.sh/discovery</code> tags on the subnets and security groups the EC2NodeClass selects.</li>
+										<li><strong>Interruption queue:</strong> an SQS queue with EventBridge rules for Spot interruptions, scheduled maintenance and instance state-change events, passed to the controller as its interruption queue. Without it, interruption handling is off.</li>
+										<li><strong>Upgrades:</strong> Karpenter's CRDs and controller move together, and each release supports a range of Kubernetes versions, so a cluster upgrade starts by checking the compatibility matrix.</li>
+									</ul>
+									<h5>Refreshing both kinds of nodes</h5>
+									<p>Both kinds of nodes need regular replacement for new AMIs, and different mechanisms replace them. The static group is refreshed through a managed node group update or an ASG instance refresh; the Karpenter nodes are replaced through drift, under the NodePool's disruption budget.</p>
+									<h3 class="info-title">Trade-offs and things to watch</h3>
+									<p>Karpenter removes a lot of work, but it moves some responsibility onto the workloads. A node group was static enough to hide sloppy pod specs; Karpenter acts on exactly what the pods say.</p>
+									<ul class="inner-list">
+										<li><strong>Requests are the whole input:</strong> Karpenter sizes nodes from pod requests, not from actual usage. Requests set far too low pack pods onto nodes that then run hot; requests set far too high buy instances nobody uses.</li>
+										<li><strong>Consolidation means more pod movement:</strong> a cluster that consolidates is a cluster where pods are evicted regularly. Every workload needs a PodDisruptionBudget, more than one replica, topology spread across zones, and graceful shutdown handling. <code>consolidateAfter</code> and budgets are the controls when it is too eager.</li>
+										<li><strong>Wide instance choice cuts both ways:</strong> more instance types mean better prices and fewer capacity errors, but also more variety in CPU generation, network bandwidth and local storage. Workloads that are sensitive to these should narrow their own requirements rather than the whole NodePool.</li>
+										<li><strong>Set NodePool limits:</strong> <code>limits</code> on CPU and memory are the guard against a runaway Deployment or a bad HPA target launching hundreds of nodes.</li>
+										<li><strong>Pin AMIs and promote them:</strong> with a pinned alias, an AMI change is a reviewed change to the EC2NodeClass that rolls out under the budget, environment by environment.</li>
+										<li><strong>Karpenter needs its own care:</strong> run at least two controller replicas, keep them off Karpenter nodes, and keep the controller version within the range supported by each Kubernetes version.</li>
+									</ul>
+									<h5>Self-managed Karpenter or EKS Auto Mode</h5>
+									<p>EKS Auto Mode runs Karpenter for you, outside the cluster, along with core add-ons and the node AMIs. It suits teams that want the provisioning model without the upgrade and IAM work, at the cost of a per-instance management fee and less control over the controller, its feature gates and the AMI. Teams that already run the controller, a static node group and the infrastructure code around them often stay self-managed; teams starting fresh may find Auto Mode the quicker path.</p>
+									<h5>Summary</h5>
+									<ul class="inner-list">
+										<li><strong>Node groups fixed the shape of a node before the pod existed.</strong> Every ASG produced one kind of instance, and Cluster Autoscaler could only choose among those groups. Sprawl, approximate bin packing and stale instance choices all follow from that.</li>
+										<li><strong>Karpenter decides per batch of pending pods.</strong> It reads each pod's requests and constraints, computes every instance type that would work, and asks EC2 Fleet for whichever has capacity at the best price.</li>
+										<li><strong>Scaling and lifecycle are one controller.</strong> Consolidation, drift, expiration and interruption handling replace Cluster Autoscaler's scale-down, MNG updates, ASG instance refreshes and the Node Termination Handler.</li>
+										<li><strong>Budgets make disruption predictable.</strong> Counts, reasons and scheduled windows decide when nodes may change, and they are the tool for a maintenance day.</li>
+										<li><strong>The workloads have to hold up their side.</strong> Accurate requests, PodDisruptionBudgets, replicas and topology spread decide whether constant node change is invisible or painful.</li>
+										<li><strong>Keep a small, stable base.</strong> Karpenter, CoreDNS and the add-ons everything depends on belong on nodes Karpenter does not manage.</li>
+									</ul>
+									<p>Moving from node groups to Karpenter changed the question we ask about capacity. We no longer ask which group a workload should run in; we describe what the workload needs and what a node may be, and let the controller find the instance. That only works when the pods describe themselves honestly.</p>
+									<h3 class="info-title">Sources</h3>
+									<ul class="inner-list">
+										<li><a href="https://karpenter.sh/docs/concepts/disruption/" target="_blank" rel="noopener">Karpenter: Disruption</a></li>
+										<li><a href="https://karpenter.sh/docs/concepts/nodeclasses/" target="_blank" rel="noopener">Karpenter: NodeClasses</a></li>
+										<li><a href="https://karpenter.sh/docs/reference/settings/" target="_blank" rel="noopener">Karpenter: Settings</a></li>
+										<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html" target="_blank" rel="noopener">Amazon EKS: Managed node update behavior</a></li>
+										<li><a href="https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md" target="_blank" rel="noopener">Cluster Autoscaler FAQ</a></li>
+										<li><a href="https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/cloudprovider/aws/README.md" target="_blank" rel="noopener">Cluster Autoscaler on AWS</a></li>
+									</ul>
+									<div class="post-bottom-link d-flex justify-content-between">
+										<div class="block-social-links d-flex align-items-baseline">
+											<div class="element-title text-uppercase">Share:</div>
+											<ul class="list-unstyled d-flex gap-2">
+												<li>
+													<a href="#" class="btn btn-light">Linkedin</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Twitter</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Facebook</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Threads</a>
+												</li>
+											</ul>
+										</div>
+									</div>
+								</div>
+								<!-- <div id="single-post-navigation" class="mt-5">    # add links to prev and next articles
+									<div class="post-navigation d-flex justify-content-between">
+										<a itemprop="url" class="post-prev" href="#">
+											<span class="text-muted">Previous</span>
+											<h2 class="page-nav-title">Top 10 fashion trend for summer</h2>
+										</a>
+										<a itemprop="url" class="post-next text-end" href="#">
+											<span class="text-muted">Next</span>
+											<h2 class="page-nav-title">Crazy fashion with unique moment</h2>
+										</a>
+									</div>
+								</div> -->
+							</div>
+						</article>
+
+						<!-- <div id="post-author-info" class="border-top border-bottom py-4">  # about the author (me)
+							<div class="row d-flex align-items-center">
+								<div class="col-lg-3">
+									<div class="image-holder">
+										<a itemprop="url" href="#">
+											<img src="images/author-image.jpg" class="img-fluid rounded-circle"
+												alt="author">
+										</a>
+									</div>
+								</div>
+								<div class="col-lg-9">
+									<div class="post-author-content">
+										<div class="element-title d-flex align-items-center gap-3">
+											<h4><a itemprop="url" href="">Anna Younes</a></h4>
+											<span class="author-position"><em>Fashion Designer</em></span>
+										</div>
+										<p>Nascetur libero elementum adipiscing mauris maecenas et magna. Etiam nec,
+											rutrum a diam lacus, nunc integer etiam. Mattis pulvinar non viverra donec
+											pellentesque. Odio mi consequat libero dolor. Porta ut diam lobortis eget
+											leo, lectus. Tortor diam dignissim amet, in interdum aliquet. Magnis dictum
+											et eros purus fermentum, massa ullamcorper sit sollicitudin.</p>
+									</div>
+								</div>
+							</div>
+						</div> -->
+
+						<!-- <div class="section-header mt-5">
+							<h2 class="section-title">Related Posts</h2>
+						</div>section-header -->
+
+						<!-- <div class="row">
+							<div class="col-lg-6">
+								<article class="post-item pb-5">
+									<div class="post-meta d-flex gap-3 my-4">
+										<span class="post-category">
+											<svg width="16" height="16" viewBox="0 0 24 24">
+												<use xlink:href="#folder"></use>
+											</svg>
+											Blog </span>
+										<span class="meta-day">
+											<svg width="16" height="16" viewBox="0 0 24 24">
+												<use xlink:href="#clock"></use>
+											</svg>27-10-2024 </span>
+									</div>
+									<div class="post-image">
+										<img src="images/post-image1.jpg" alt="image" class="post-grid-image img-fluid">
+									</div>
+									<div class="post-content">
+										<h3 class="post-title my-4">
+											<a href="single-post.html">Best rules to follow for achieving business
+												goals</a>
+										</h3>
+										<p>Business migration into the cloud has been one of the most boggling
+											innovations of the last
+											decade. Cloud computing has revolutionized the world of information
+											technology.</p>
+									</div>
+									<a href="single-post.html" class="text-decoration-underline">Read More</a>
+								</article>
+							</div>
+							<div class="col-lg-6">
+								<article class="post-item pb-5">
+									<div class="post-meta d-flex gap-3 my-4">
+										<span class="post-category">
+											<svg width="16" height="16" viewBox="0 0 24 24">
+												<use xlink:href="#folder"></use>
+											</svg>
+											Business </span>
+										<span class="meta-day">
+											<svg width="16" height="16" viewBox="0 0 24 24">
+												<use xlink:href="#clock"></use>
+											</svg>12-03-2021 </span>
+									</div>
+									<div class="post-image">
+										<img src="images/post-image2.jpg" alt="image" class="post-grid-image img-fluid">
+									</div>
+									<div class="post-content">
+										<h3 class="post-title my-4">
+											<a href="single-post.html">6 Ways to Improve Your Emotional Health And
+												Maintain A Balanced
+												Life</a>
+										</h3>
+										<p>Business migration into the cloud has been one of the most boggling
+											innovations of the last
+											decade. Cloud computing has revolutionized the world of information
+											technology.</p>
+									</div>
+									<a href="single-post.html" class="text-decoration-underline">Read More</a>
+								</article>
+							</div>
+						</div> -->
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+	</div>
+
+	<script src="js/jquery-1.11.0.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
+		crossorigin="anonymous"></script>
+	<script src="js/plugins.js"></script>
+	<script src="js/script.js"></script>
+</body>
+
+</html>
