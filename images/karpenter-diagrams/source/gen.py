@@ -287,3 +287,50 @@ sequence(editorial, 'option-3-sequence-editorial', 'How Karpenter adds a node')
 sequence(blueprint, 'option-4-sequence-blueprint', 'HOW KARPENTER ADDS A NODE')
 hub(sketch, 'option-5-hub-sketch', 'How Karpenter adds a node')
 print('ok')
+
+
+def sequence_ca(t, name, title):
+    """Cluster Autoscaler + ASG scale-up, same look as sequence()."""
+    s = S(t)
+    s.rect(0, 0, W, H, t['bg'])
+    t.get('backdrop', lambda s: None)(s)
+    s.text(40, 48, title, 30, t['title'], weight=700, font=t.get('tfont'))
+    cols = [('kube-scheduler', 150, 'k8s'), ('Kubernetes API', 420, 'k8s'), ('Cluster Autoscaler', 710, 'karp'),
+            ('Auto Scaling Group', 1000, 'aws'), ('EC2 Instance', 1260, 'aws')]
+    X = {n: x for n, x, _ in cols}
+    for n, x, k in cols:
+        s.box(x, 120, 200 if n != 'kube-scheduler' else 180, 58, n, k)
+        s.add(f'<line x1="{x}" y1="150" x2="{x}" y2="960" stroke="{t["lifeline"]}" stroke-width="1.5" stroke-dasharray="4 6"/>')
+    s.rect(560, 368, 760, 270, t['band'], t['band_stroke'], 1.5, t['rx'], dash='5 5')
+    s.text(1308, 622, 'two separate control loops: the call only changes a number', 14, t['accent'], 'end', 600, halo=t['band_halo'])
+
+    def msg(y, a, b, lbl, n=None, dash=None, color=None, halo=None):
+        xa, xb = X[a], X[b]
+        d = 1 if xb > xa else -1
+        s.path(f'M{xa + d*4} {y} L{xb - d*6} {y}', color or t['line'], dash=dash)
+        off = 16 + lbl.count('\n') * 10
+        s.text((xa + xb) / 2, y - off, lbl, 15, t['ink'], 'middle', halo=halo or t['bg'])
+        if n:
+            s.badge(xa - d * 26, y, n)
+
+    def loop(x, y, n, lbl, halo=None):
+        s.path(f'M{x+4} {y-20} L{x+60} {y-20} L{x+60} {y+20} L{x+8} {y+20}', t['line'])
+        s.badge(x + 84, y, n)
+        s.text(x + 108, y, lbl, 15, t['ink'], halo=halo or t['bg'])
+
+    msg(205, 'Cluster Autoscaler', 'Kubernetes API', 'list unschedulable pods, every 10 s', 1)
+    loop(X['Cluster Autoscaler'], 285, 2, 'simulate a template node per group;\nexpander picks one group')
+    hb = t['band_halo']
+    msg(410, 'Cluster Autoscaler', 'Auto Scaling Group', 'SetDesiredCapacity (+1)', 3, color=t['accent'], halo=hb)
+    msg(465, 'Auto Scaling Group', 'Cluster Autoscaler', 'accepted: no instance yet', dash='7 6', color=t['accent'], halo=hb)
+    loop(X['Auto Scaling Group'], 530, 4, 'own scaling loop:\npicks type & AZ', halo=hb)
+    msg(595, 'Auto Scaling Group', 'EC2 Instance', 'launch', halo=hb)
+    msg(690, 'EC2 Instance', 'Kubernetes API', 'kubelet registers the Node', 5)
+    msg(760, 'Cluster Autoscaler', 'Auto Scaling Group', 'poll the group:\ndesired vs. running', 6)
+    msg(845, 'Cluster Autoscaler', 'Kubernetes API', 'sees the Node on a later loop;\nno Node in 15 min → back off group')
+    msg(920, 'kube-scheduler', 'Kubernetes API', 'bind the pending pods to the Node', 7)
+    s.render(name)
+
+
+sequence_ca(dict(blueprint, marker_ids={}), 'ca-sequence-blueprint', 'HOW CLUSTER AUTOSCALER ADDS A NODE')
+print('ca ok')

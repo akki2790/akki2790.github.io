@@ -233,9 +233,10 @@
 									<ol class="inner-list">
 										<li><strong>Find pending pods:</strong> every 10 seconds by default, CA looks for pods the scheduler marked unschedulable.</li>
 										<li><strong>Simulate each node group:</strong> for every ASG, CA builds a template node and simulates whether the pending pods would fit on a new node from that group.</li>
-										<li><strong>Pick a group:</strong> if several groups would help, an <em>expander</em> chooses one. The default is <code>least-waste</code>; others include <code>random</code>, <code>most-pods</code>, <code>least-nodes</code> and <code>priority</code>.</li>
+										<li><strong>Pick a group:</strong> if several groups would help, an <em>expander</em> chooses one. The default is <code>random</code>; others include <code>least-waste</code>, <code>most-pods</code>, <code>least-nodes</code> and <code>priority</code>.</li>
 										<li><strong>Bump the ASG:</strong> CA raises that ASG's desired capacity. The ASG launches an instance from its launch template, the node bootstraps and joins, and the scheduler finally places the pod.</li>
 									</ol>
+									<img src="images/karpenter-diagrams/ca-sequence-blueprint.png" alt="Sequence diagram: Cluster Autoscaler lists unschedulable pods every 10 seconds, picks a node group, and calls SetDesiredCapacity on the Auto Scaling Group, which accepts without an instance; the ASG launches the instance in its own loop, the kubelet registers the Node, and Cluster Autoscaler only sees it on a later loop before the scheduler places the pods" class="img-fluid my-4">
 									<p>Scale-down runs on the same loop. A node becomes a candidate when its pods' requests fall below 50% of its allocatable CPU and memory, and it is removed only after it has been unneeded for 10 minutes and its pods fit elsewhere.</p>
 									<h5>The assumption underneath</h5>
 									<p>CA's whole model rests on one assumption, stated plainly in its FAQ: every machine in a node group has <strong>identical capacity and the same labels</strong>. The template node is a stand-in for every node the group could ever produce.</p>
