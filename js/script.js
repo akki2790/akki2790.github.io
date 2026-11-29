@@ -163,6 +163,22 @@
       articlesToggle.addEventListener('click', function () {
         articlesCollapse.show();   // the link itself still navigates to #articles
       });
+      // Clicking any other menu item (Home, Biodata, ...) or any article in the
+      // list closes the list.
+      document.querySelectorAll('#one-page-menu a').forEach(function (link) {
+        if (link !== articlesToggle) {
+          link.addEventListener('click', function () {
+            articlesCollapse.hide();
+          });
+        }
+      });
+      // Coming back with the browser's Back button can restore the page exactly
+      // as it was left, list still open; close it in that case.
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+          articlesCollapse.hide();
+        }
+      });
       // Arriving from another page via index.html#articles: open the list too.
       if (window.location.hash === '#articles') {
         articlesCollapse.show();
