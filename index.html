@@ -199,36 +199,23 @@
               <li><a href="#home" class="nav-link">Home</a></li>
               <li><a href="#biodata" class="nav-link">Biodata</a></li>
               <li><a href="#experience" class="nav-link">Experience</a></li>
-              <li><a href="#articles" class="nav-link">Articles</a></li>
-              <li><a href="#contact" class="nav-link">Contact</a></li>
               <li>
-								<a class="nav-link btn-toggle d-flex justify-content-between align-items-center collapsed"
-									data-bs-toggle="collapse" data-bs-target="#pages-collapse" aria-expanded="false">
-									Pages
-								</a>
-								<div id="pages-collapse" class="collapse">
-									<ul class="list-unstyled py-3">
-										<li>
-											<a href="mesos-aurora.html">Mesos Aurora</a>
-										</li>
-										<li>
-											<a href="k8s-versions.html">K8s Versions</a>
-										</li>
-										<li>
-											<a href="kafka-partition-consumer.html">Kafka Partition count & Consumers</a>
-										</li>
-                    <li>
-											<a href="k8s-TF-upgrade.html">K8s Upgrade using TF</a>
-										</li>
-                    <li>
-											<a href="prometheus-federation.html">Prometheus Federation</a>
-										</li>
-                    <li>
-											<a href="karpenter-eks.html">Karpenter on EKS</a>
-										</li>
-									</ul>
-								</div>
-							</li>
+                <a href="#articles" id="articles-toggle" class="nav-link btn-toggle d-flex justify-content-between align-items-center collapsed"
+                  aria-controls="articles-collapse" aria-expanded="false">
+                  Articles
+                </a>
+                <div id="articles-collapse" class="collapse">
+                  <ul class="list-unstyled py-3">
+                    <li><a href="karpenter-eks.html">Karpenter on EKS</a></li>
+                    <li><a href="prometheus-federation.html">Prometheus Federation</a></li>
+                    <li><a href="k8s-TF-upgrade.html">K8s Upgrade using TF</a></li>
+                    <li><a href="kafka-partition-consumer.html">Kafka Partition count &amp; Consumers</a></li>
+                    <li><a href="k8s-versions.html">K8s Versions</a></li>
+                    <li><a href="mesos-aurora.html">Mesos Aurora</a></li>
+                  </ul>
+                </div>
+              </li>
+              <li><a href="#contact" class="nav-link">Contact</a></li>
               <!--<li>
                 <a class="nav-link btn-toggle d-flex justify-content-between align-items-center collapsed"
                   data-bs-toggle="collapse" data-bs-target="#pages-collapse" aria-expanded="false">
@@ -809,7 +796,7 @@
     integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
     crossorigin="anonymous"></script>
   <script src="js/plugins.js"></script>
-  <script src="js/script.js?v=20261126"></script>
+  <script src="js/script.js?v=20261129"></script>
   <script src="js/end-of-line.js?v=20261126-4"></script>
 </body>
 

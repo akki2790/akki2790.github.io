@@ -146,6 +146,29 @@
     initTextFx();
     initChocolat();
 
+    // Articles menu item: clicking it follows its link to the article cards
+    // (on the home page) AND opens the list of articles underneath it.
+    var articlesToggle = document.getElementById('articles-toggle');
+    var articlesList = document.getElementById('articles-collapse');
+    if (articlesToggle && articlesList && window.bootstrap) {
+      var articlesCollapse = bootstrap.Collapse.getOrCreateInstance(articlesList, { toggle: false });
+      articlesList.addEventListener('show.bs.collapse', function () {
+        articlesToggle.classList.remove('collapsed');
+        articlesToggle.setAttribute('aria-expanded', 'true');
+      });
+      articlesList.addEventListener('hide.bs.collapse', function () {
+        articlesToggle.classList.add('collapsed');
+        articlesToggle.setAttribute('aria-expanded', 'false');
+      });
+      articlesToggle.addEventListener('click', function () {
+        articlesCollapse.show();   // the link itself still navigates to #articles
+      });
+      // Arriving from another page via index.html#articles: open the list too.
+      if (window.location.hash === '#articles') {
+        articlesCollapse.show();
+      }
+    }
+
     // mobile menu
     $('.menu-btn').click(function(e){
       e.preventDefault();
