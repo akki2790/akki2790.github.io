@@ -194,8 +194,8 @@
 										<use xlink:href="#clock"></use>
 									</svg>18-10-2025 </span>
 							</div>
-							<h1 class="display-4 txt-fx slide-up">Karpenter on EKS: From Node Groups to Groupless Autoscaling</h1>
-							<img src="images/karpenter-logo.png" alt="Karpenter logo" class="img-fluid my-4" style="max-height: 220px;">
+							<h1 class="display-4 txt-fx slide-up">Karpenter on EKS</h1>
+							<img src="images/karpenter-horizontal.png" alt="Karpenter" class="img-fluid my-4">
 						</section>
 
 						<article class="post-item" data-aos="fade-up" data-aos-delay="100">
@@ -457,7 +457,7 @@ spec:
 									</ul>
 									<h5>Self-managed Karpenter or EKS Auto Mode</h5>
 									<p>EKS Auto Mode runs Karpenter for you, outside the cluster, along with core add-ons and the node AMIs. It suits teams that want the provisioning model without the upgrade and IAM work, at the cost of a per-instance management fee and less control over the controller, its feature gates and the AMI. Teams that already run the controller, a static node group and the infrastructure code around them often stay self-managed; teams starting fresh may find Auto Mode the quicker path.</p>
-									<h5>Summary</h5>
+									<h3 class="info-title">Summary</h3>
 									<ul class="inner-list">
 										<li><strong>Node groups fixed the shape of a node before the pod existed.</strong> Every ASG produced one kind of instance, and Cluster Autoscaler could only choose among those groups. Sprawl, approximate bin packing and stale instance choices all follow from that.</li>
 										<li><strong>Karpenter decides per batch of pending pods.</strong> It reads each pod's requests and constraints, computes every instance type that would work, and asks EC2 Fleet for whichever has capacity at the best price.</li>
