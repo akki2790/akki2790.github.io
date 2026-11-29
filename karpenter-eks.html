@@ -361,6 +361,7 @@ spec:
     - alias: al2023@v20240807</code></pre>
 									<p>This pool allows compute, general purpose and memory-optimized families from generation 6 onward, on both x86 and Graviton, Spot or On-Demand. Karpenter picks among hundreds of instance types for each batch, and a workload narrows that further with an ordinary node selector, such as <code>karpenter.sh/capacity-type: on-demand</code>.</p>
 									<h5>Side by side</h5>
+									<img src="images/ca-vs-karpenter.png" alt="Cluster Autoscaler vs. Karpenter" class="img-fluid my-4">
 									<div class="table-responsive my-4"><table class="table table-bordered article-table">
 									<thead><tr><th></th><th>Cluster Autoscaler + node groups</th><th>Karpenter</th></tr></thead><tbody>
 									<tr><th scope="row">Unit of scaling</th><td>A node group (ASG)</td><td>A single instance (NodeClaim)</td></tr>
