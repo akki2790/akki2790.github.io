@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>EKS Access Entries Article</title>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="format-detection" content="telephone=no">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="author" content="">
+	<meta name="keywords" content="">
+	<meta name="description" content="Why EKS access entries replace the aws-auth ConfigMap, how they work, and how to migrate an existing cluster.">
+	<link rel="stylesheet" type="text/css" href="css/vendor.css">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
+	<link rel="stylesheet" type="text/css" href="style.css">
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;700;900&display=swap" rel="stylesheet">
+	<style>
+		.article-table { font-size: .95rem; }
+	</style>
+</head>
+
+<body class="bg-body homepage post-template">
+	<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+		<defs>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="instagram" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="M11 3.5h1M4.5.5h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm3 10a3 3 0 1 1 0-6a3 3 0 0 1 0 6Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="facebook" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="M7.5 14.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Zm0 0v-8a2 2 0 0 1 2-2h.5m-5 4h5" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="twitter" viewBox="0 0 15 15">
+				<path fill="currentColor"
+					d="m14.478 1.5l.5-.033a.5.5 0 0 0-.871-.301l.371.334Zm-.498 2.959a.5.5 0 1 0-1 0h1Zm-6.49.082h-.5h.5Zm0 .959h.5h-.5Zm-6.99 7V12a.5.5 0 0 0-.278.916L.5 12.5Zm.998-11l.469-.175a.5.5 0 0 0-.916-.048l.447.223Zm3.994 9l.354.353a.5.5 0 0 0-.195-.827l-.159.474Zm7.224-8.027l-.37.336l.18.199l.265-.04l-.075-.495Zm1.264-.94c.051.778.003 1.25-.123 1.606c-.122.345-.336.629-.723 1l.692.722c.438-.42.776-.832.974-1.388c.193-.546.232-1.178.177-2.006l-.998.066Zm0 3.654V4.46h-1v.728h1Zm-6.99-.646V5.5h1v-.959h-1Zm0 .959V6h1v-.5h-1ZM10.525 1a3.539 3.539 0 0 0-3.537 3.541h1A2.539 2.539 0 0 1 10.526 2V1Zm2.454 4.187C12.98 9.503 9.487 13 5.18 13v1c4.86 0 8.8-3.946 8.8-8.813h-1ZM1.03 1.675C1.574 3.127 3.614 6 7.49 6V5C4.174 5 2.421 2.54 1.966 1.325l-.937.35Zm.021-.398C.004 3.373-.157 5.407.604 7.139c.759 1.727 2.392 3.055 4.73 3.835l.317-.948c-2.155-.72-3.518-1.892-4.132-3.29c-.612-1.393-.523-3.11.427-5.013l-.895-.446Zm4.087 8.87C4.536 10.75 2.726 12 .5 12v1c2.566 0 4.617-1.416 5.346-2.147l-.708-.706Zm7.949-8.009A3.445 3.445 0 0 0 10.526 1v1c.721 0 1.37.311 1.82.809l.74-.671Zm-.296.83a3.513 3.513 0 0 0 2.06-1.134l-.744-.668a2.514 2.514 0 0 1-1.466.813l.15.989ZM.222 12.916C1.863 14.01 3.583 14 5.18 14v-1c-1.63 0-3.048-.011-4.402-.916l-.556.832Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="pinterest" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor"
+					d="m4.5 13.5l3-7m-3.236 3a2.989 2.989 0 0 1-.764-2V7A3.5 3.5 0 0 1 7 3.5h1A3.5 3.5 0 0 1 11.5 7v.5a3 3 0 0 1-3 3a2.081 2.081 0 0 1-1.974-1.423L6.5 9m1 5.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="youtube" viewBox="0 0 15 15">
+				<path fill="currentColor"
+					d="m1.61 12.738l-.104.489l.105-.489Zm11.78 0l.104.489l-.105-.489Zm0-10.476l.104-.489l-.105.489Zm-11.78 0l.106.489l-.105-.489ZM6.5 5.5l.277-.416A.5.5 0 0 0 6 5.5h.5Zm0 4H6a.5.5 0 0 0 .777.416L6.5 9.5Zm3-2l.277.416a.5.5 0 0 0 0-.832L9.5 7.5ZM0 3.636v7.728h1V3.636H0Zm15 7.728V3.636h-1v7.728h1ZM1.506 13.227c3.951.847 8.037.847 11.988 0l-.21-.978a27.605 27.605 0 0 1-11.568 0l-.21.978ZM13.494 1.773a28.606 28.606 0 0 0-11.988 0l.21.978a27.607 27.607 0 0 1 11.568 0l.21-.978ZM15 3.636c0-.898-.628-1.675-1.506-1.863l-.21.978c.418.09.716.458.716.885h1Zm-1 7.728a.905.905 0 0 1-.716.885l.21.978A1.905 1.905 0 0 0 15 11.364h-1Zm-14 0c0 .898.628 1.675 1.506 1.863l.21-.978A.905.905 0 0 1 1 11.364H0Zm1-7.728c0-.427.298-.796.716-.885l-.21-.978A1.905 1.905 0 0 0 0 3.636h1ZM6 5.5v4h1v-4H6Zm.777 4.416l3-2l-.554-.832l-3 2l.554.832Zm3-2.832l-3-2l-.554.832l3 2l.554-.832Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="dribble" viewBox="0 0 15 15">
+				<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+					d="M4.839 1.024c3.346 4.041 5.096 7.922 5.704 12.782M.533 6.82c5.985-.138 9.402-1.083 11.97-4.216M2.7 12.594c3.221-4.902 7.171-5.65 11.755-4.293M14.5 7.5a7 7 0 1 0-14 0a7 7 0 0 0 14 0Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="arrow-right" viewBox="0 0 24 24">
+				<path fill="currentColor"
+					d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="folder" viewBox="0 0 18 18" fill="none">
+				<path
+					d="M14.0946 4.04689H9.56953L9.33895 3.3259C9.18947 2.90285 8.9122 2.53678 8.54555 2.27842C8.1789 2.02006 7.74102 1.8822 7.29258 1.88393H4.00687C3.43356 1.88393 2.88374 2.11181 2.47835 2.51744C2.07296 2.92308 1.84521 3.47324 1.84521 4.04689V13.4197C1.84521 13.9934 2.07296 14.5435 2.47835 14.9492C2.88374 15.3548 3.43356 15.5827 4.00687 15.5827H14.0946C14.6679 15.5827 15.2177 15.3548 15.6231 14.9492C16.0285 14.5435 16.2562 13.9934 16.2562 13.4197V6.20985C16.2562 5.6362 16.0285 5.08604 15.6231 4.68041C15.2177 4.27477 14.6679 4.04689 14.0946 4.04689ZM14.8151 13.4197C14.8151 13.6109 14.7392 13.7943 14.6041 13.9295C14.469 14.0648 14.2857 14.1407 14.0946 14.1407H4.00687C3.81577 14.1407 3.63249 14.0648 3.49736 13.9295C3.36223 13.7943 3.28632 13.6109 3.28632 13.4197V4.04689C3.28632 3.85567 3.36223 3.67229 3.49736 3.53707C3.63249 3.40186 3.81577 3.3259 4.00687 3.3259H7.29258C7.44364 3.32551 7.591 3.37264 7.71384 3.46061C7.83667 3.54859 7.92877 3.67297 7.97711 3.81617L8.3662 4.99859C8.41454 5.1418 8.50664 5.26618 8.62947 5.35415C8.75231 5.44213 8.89967 5.48925 9.05073 5.48886H14.0946C14.2857 5.48886 14.469 5.56483 14.6041 5.70004C14.7392 5.83525 14.8151 6.01863 14.8151 6.20985V13.4197Z"
+					fill="black" />
+			</symbol>
+			<symbol xmlns="http://www.w3.org/2000/svg" id="clock" viewBox="0 0 18 18" fill="none">
+				<path
+					d="M11.0931 9.19042L9.58134 8.3173V5.12838C9.58134 4.93716 9.50543 4.75377 9.3703 4.61856C9.23517 4.48335 9.05189 4.40739 8.86079 4.40739C8.66969 4.40739 8.48641 4.48335 8.35128 4.61856C8.21615 4.75377 8.14024 4.93716 8.14024 5.12838V8.73331C8.14024 8.85987 8.17354 8.9842 8.23678 9.0938C8.30002 9.2034 8.39098 9.29441 8.50051 9.35769L10.3725 10.4392C10.4545 10.4873 10.5452 10.5186 10.6393 10.5315C10.7335 10.5444 10.8292 10.5385 10.9211 10.5142C11.013 10.4899 11.0991 10.4477 11.1746 10.3899C11.2501 10.3322 11.3134 10.26 11.3609 10.1777C11.4084 10.0953 11.4392 10.0044 11.4515 9.91012C11.4637 9.81583 11.4572 9.72004 11.4323 9.62828C11.4074 9.53652 11.3646 9.45059 11.3064 9.37544C11.2482 9.3003 11.1757 9.23741 11.0931 9.19042ZM8.86079 1.52344C7.43567 1.52344 6.04256 1.94629 4.85762 2.73852C3.67268 3.53075 2.74913 4.65678 2.20376 5.97421C1.6584 7.29165 1.5157 8.74131 1.79373 10.1399C2.07175 11.5385 2.75801 12.8231 3.76572 13.8315C4.77343 14.8398 6.05733 15.5265 7.45506 15.8047C8.8528 16.0828 10.3016 15.9401 11.6182 15.3944C12.9349 14.8487 14.0602 13.9246 14.852 12.7389C15.6437 11.5532 16.0663 10.1593 16.0663 8.73331C16.0642 6.82178 15.3044 4.98914 13.9535 3.63748C12.6027 2.28582 10.7712 1.52554 8.86079 1.52344ZM8.86079 14.5012C7.7207 14.5012 6.60621 14.1629 5.65826 13.5291C4.7103 12.8954 3.97146 11.9945 3.53517 10.9406C3.09887 9.88665 2.98472 8.72691 3.20714 7.60805C3.42956 6.48919 3.97857 5.46145 4.78474 4.65479C5.5909 3.84814 6.61802 3.2988 7.73621 3.07624C8.8544 2.85369 10.0134 2.96791 11.0667 3.40447C12.12 3.84103 13.0203 4.58031 13.6537 5.52884C14.2871 6.47737 14.6252 7.59253 14.6252 8.73331C14.6233 10.2625 14.0154 11.7284 12.9347 12.8097C11.8541 13.891 10.389 14.4993 8.86079 14.5012Z"
+					fill="black" />
+			</symbol>
+		</defs>
+	</svg>
+
+	<a class="menu-btn"><span></span></a>
+
+	<div class="container-fluid">
+
+		<header id="header-nav" class="col-lg-2 position-fixed px-5 bg-body h-100">
+			<div class="header-wrap d-flex flex-column justify-content-between h-100">
+				<div class="navigation">
+					<div class="site-logo mt-5">
+						<a href="index.html">
+							<img src="images/main-logo.png" alt="logo" class="img-fluid">
+						</a>
+					</div>
+
+					<nav id="one-page-menu" class="vertical-menu my-5">
+						<ul class="menu-list list-unstyled">
+							<li><a href="index.html#home" class="nav-link">Home</a></li>
+							<li><a href="index.html#biodata" class="nav-link">Biodata</a></li>
+							<li><a href="index.html#experience" class="nav-link">Experience</a></li>
+							<li>
+								<a href="index.html#articles" id="articles-toggle" class="nav-link btn-toggle d-flex justify-content-between align-items-center collapsed"
+									aria-controls="articles-collapse" aria-expanded="false">
+									Articles
+								</a>
+								<div id="articles-collapse" class="collapse">
+									<ul class="list-unstyled py-3">
+										<li><a href="eks-access-entries.html">EKS Access Entries</a></li>
+										<li><a href="karpenter-eks.html">Karpenter on EKS</a></li>
+										<li><a href="prometheus-federation.html">Prometheus Federation</a></li>
+										<li><a href="k8s-TF-upgrade.html">K8s Upgrade using TF</a></li>
+										<li><a href="kafka-partition-consumer.html">Kafka Partition count &amp; Consumers</a></li>
+										<li><a href="k8s-versions.html">K8s Versions</a></li>
+										<li><a href="mesos-aurora.html">Mesos Aurora</a></li>
+									</ul>
+								</div>
+							</li>
+							<li><a href="index.html#contact" class="nav-link">Contact</a></li>
+										<!-- <li>
+											<a href="blog.html">Blog <span class="badge bg-primary">PRO</span></a>
+										</li> -->
+						</ul>
+					</nav>
+				</div>
+				<div class="mt-5">
+					<div class="email-links">
+						<a href="mailto:akshay@akshaymandlik.com" class="pt-3 mt-3 d-flex">akshay@akshaymandlik.com</a>
+						<a href="tel:+14084668801" class="pt-2 pb-3 mb-3 border-bottom d-flex">+1-408-466-8801</a>
+					</div>
+					<!-- <ul class="list-unstyled d-flex justify-content-start flex-wrap gap-3">
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#facebook"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#twitter"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#youtube"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#pinterest"></use>
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a href="#" class="text-dark">
+								<svg width="24" height="24" viewBox="0 0 24 24">
+									<use xlink:href="#instagram"></use>
+								</svg>
+							</a>
+						</li>
+					</ul> -->
+				</div>
+			</div>
+		</header>
+
+		<main class="col-lg-10 offset-lg-2">
+			<div class="container">
+				<div class="row justify-content-center">
+					<div class="col-lg-8">
+
+						<section class="pt-5 mt-5" data-aos="fade-up">
+							<div class="post-meta d-flex gap-3 my-4">
+								<span class="post-category">
+									<svg width="16" height="16" viewBox="0 0 24 24">
+										<use xlink:href="#folder"></use>
+									</svg>
+									Blog </span>
+								<span class="meta-day">
+									<svg width="16" height="16" viewBox="0 0 24 24">
+										<use xlink:href="#clock"></use>
+									</svg>30-12-2026 </span>
+							</div>
+							<h1 class="display-4 txt-fx slide-up">EKS Access Entries</h1>
+						</section>
+
+						<article class="post-item" data-aos="fade-up" data-aos-delay="100">
+
+							<div class="post-content py-5">
+								<div class="post-description">
+									<h3 class="info-title">Introduction</h3>
+									<p>If you run Kubernetes on Amazon EKS, someone on your team has probably broken cluster access at least once. Maybe a stray space in a config file locked everyone out. Maybe nobody could explain why an old pipeline role still had full admin rights.</p>
+									<p>For years, all of that came down to one small file: the <code>aws-auth</code> ConfigMap. EKS access entries replace it. They grant IAM users and roles access to the cluster through the AWS API instead of a YAML file inside the cluster, and they are now the recommended way to manage cluster access.</p>
+									<p>In short: access becomes an AWS resource. You create it with the CLI, Terraform, CloudFormation or the console, you control who can change it with IAM, you see changes in CloudTrail, and a typo can no longer lock everyone out of the cluster. For new clusters, use access entries. For existing ones, move to them with the <code>API_AND_CONFIG_MAP</code> mode, then switch to <code>API</code> once the ConfigMap is empty.</p>
+									<p>This article covers four things: why EKS needs an identity mapping at all, what went wrong with the <code>aws-auth</code> ConfigMap, how access entries work and why they’re better, and how to move an existing cluster over safely.</p>
+									<h3 class="info-title">Why EKS needs an identity mapping at all</h3>
+									<p>EKS authenticates callers with AWS IAM, but Kubernetes authorizes them with its own RBAC, and the two systems don't share a notion of identity. Both <code>aws-auth</code> and access entries exist to bridge that gap: they tell the cluster which Kubernetes user and groups an IAM principal should become.</p>
+									<h5>Authentication happens in IAM</h5>
+									<p>Kubernetes has no built-in user accounts, so EKS delegates login to IAM. When you run <code>kubectl</code>, the <code>aws eks get-token</code> helper creates a token from your current AWS credentials. That token is a pre-signed STS <code>GetCallerIdentity</code> request. The cluster's authenticator sends it to STS, and STS confirms who signed it, for example <code>arn:aws:iam::111122223333:role/platform-admins</code>.</p>
+									<p>At this point the cluster knows <strong>who you are in AWS</strong>, and nothing more.</p>
+									<h5>Authorization happens in Kubernetes</h5>
+									<p>Kubernetes RBAC grants permissions to plain usernames and group names through Roles, ClusterRoles and their bindings. It has never heard of an IAM ARN and can't decide what that ARN is allowed to do.</p>
+									<p>So after IAM has verified the caller, one question remains: <strong>which Kubernetes identity is this?</strong> Without an answer, the request fails with <code>error: You must be logged in to the server (Unauthorized)</code>, even though IAM authentication succeeded.</p>
+									<h5>The mapping is the answer</h5>
+									<p>The mapping turns an IAM principal into something RBAC understands:</p>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead>
+									<tr>
+									<th>IAM principal</th>
+									<th>Kubernetes username</th>
+									<th>Kubernetes groups</th>
+									<th>Result</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr>
+									<td><code>role/platform-admins</code></td>
+									<td><code>platform-admin</code></td>
+									<td><code>system:masters</code> (or a cluster-admin access policy)</td>
+									<td>Full control</td>
+									</tr>
+									<tr>
+									<td><code>role/team-payments</code></td>
+									<td><code>team-payments</code></td>
+									<td><code>payments-devs</code></td>
+									<td>Whatever RBAC grants <code>payments-devs</code></td>
+									</tr>
+									<tr>
+									<td><code>role/eks-node-role</code></td>
+									<td><code>system:node:ip-10-0-1-23.ec2.internal</code></td>
+									<td><code>system:nodes</code>, <code>system:bootstrappers</code></td>
+									<td>Node can register and run pods</td>
+									</tr>
+									<tr>
+									<td>Any other role</td>
+									<td>none</td>
+									<td>none</td>
+									<td><code>Unauthorized</code></td>
+									</tr>
+									</tbody>
+									</table></div>
+									<p>The <code>aws-auth</code> ConfigMap was the first way to store this table. Access entries are the second, and they also let you attach permissions directly through access policies instead of always writing RBAC yourself.</p>
+									<h5>Who needs a mapping</h5>
+									<ul class="inner-list">
+									<li><strong>People:</strong> administrators and developers who use <code>kubectl</code>, Helm or the EKS console.</li>
+									<li><strong>Automation:</strong> CI/CD roles for tools such as GitHub Actions, GitLab runners or Terraform that deploy to the cluster.</li>
+									<li><strong>Worker nodes:</strong> each kubelet authenticates with its node's IAM role. Without a mapping to the <code>system:nodes</code> group, nodes never join the cluster. This is the most common reason new self-managed nodes don't appear in the cluster.</li>
+									<li><strong>AWS services:</strong> Fargate, EMR on EKS, AWS Batch and others act on the cluster through their own roles.</li>
+									</ul>
+									<p>A common point of confusion is that this is the opposite direction from IRSA and EKS Pod Identity. Those let <strong>pods call AWS APIs</strong> using an IAM role. Access entries and <code>aws-auth</code> let <strong>IAM principals call the Kubernetes API</strong>.</p>
+									<h3 class="info-title">The old way: the aws-auth ConfigMap</h3>
+									<p>Until access entries arrived, every IAM-to-Kubernetes mapping lived in one ConfigMap, <code>aws-auth</code>, in the <code>kube-system</code> namespace. The EKS authenticator read it on each request to turn an IAM ARN into a Kubernetes username and groups. A typical file looked like this:</p>
+									<pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-auth
+  namespace: kube-system
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::111122223333:role/eks-node-role
+      username: system:node:{{EC2PrivateDNSName}}
+      groups:
+        - system:bootstrappers
+        - system:nodes
+    - rolearn: arn:aws:iam::111122223333:role/platform-admins
+      username: platform-admin
+      groups:
+        - system:masters
+  mapUsers: |
+    - userarn: arn:aws:iam::111122223333:user/alice
+      username: alice
+      groups:
+        - dev-team
+</code></pre>
+									<p>It worked, but it carried real operational risk:</p>
+									<ul class="inner-list">
+									<li><strong>One fragile file controls all access.</strong> A bad indent or a broken edit could cut off every human and even every node. Recovery often meant finding whoever still held the cluster creator's credentials.</li>
+									<li><strong>An invisible, permanent admin.</strong> The IAM identity that created the cluster got <code>system:masters</code> rights that appeared nowhere in the ConfigMap and could not be revoked. If that was a departed employee's role, or a CI role, it kept full control.</li>
+									<li><strong>Two APIs for one job.</strong> You built the cluster with the EKS API, then had to switch to the Kubernetes API to grant access. Infrastructure-as-code tools needed a working kubeconfig mid-apply, which caused chicken-and-egg failures in Terraform.</li>
+									<li><strong>IAM can't guard it.</strong> Anyone with Kubernetes rights to edit a ConfigMap in <code>kube-system</code> could grant themselves cluster-admin. You couldn't write an IAM policy that said &quot;only the platform team may change cluster access&quot;.</li>
+									<li><strong>Poor auditability.</strong> Changes showed up only in Kubernetes audit logs, if enabled, as a diff of a text blob. There was no per-principal record in CloudTrail.</li>
+									<li><strong>Concurrent writers clash.</strong> eksctl, Terraform, Helm charts and humans all patched the same object, so one tool often overwrote another's entries.</li>
+									</ul>
+									<h3 class="info-title">How access entries work</h3>
+									<p>Access entries split cluster access into two AWS-side objects: an <strong>access entry</strong> that says who can authenticate, and zero or more <strong>access policies</strong> (or Kubernetes groups) that say what they can do. Both live in the EKS API, not inside the cluster.</p>
+									<h5>Authentication modes</h5>
+									<p>Every cluster has an authentication mode that decides where EKS looks up IAM principals:</p>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead>
+									<tr>
+									<th>Mode</th>
+									<th>Where identities come from</th>
+									<th>When to use it</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr>
+									<td><code>CONFIG_MAP</code></td>
+									<td><code>aws-auth</code> ConfigMap only</td>
+									<td>Legacy clusters not yet migrated</td>
+									</tr>
+									<tr>
+									<td><code>API_AND_CONFIG_MAP</code></td>
+									<td>Access entries first, then <code>aws-auth</code> if no entry matches</td>
+									<td>During migration</td>
+									</tr>
+									<tr>
+									<td><code>API</code></td>
+									<td>Access entries only</td>
+									<td>Target state for all clusters</td>
+									</tr>
+									</tbody>
+									</table></div>
+									<p>The switch is one-way: <code>CONFIG_MAP</code> → <code>API_AND_CONFIG_MAP</code> → <code>API</code>. You can't go back, so test in a non-production cluster first. EKS Auto Mode and hybrid nodes require one of the API modes.</p>
+									<h5>Access entries</h5>
+									<p>An access entry maps exactly one IAM user or role to the cluster. A principal can have only one entry per cluster, and you can't change the principal or the entry's type after creation. Each entry has a type:</p>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead>
+									<tr>
+									<th>Type</th>
+									<th>Used for</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr>
+									<td><code>STANDARD</code></td>
+									<td>Humans, CI/CD roles, any non-node principal. The only type that takes access policies and Kubernetes groups.</td>
+									</tr>
+									<tr>
+									<td><code>EC2_LINUX</code></td>
+									<td>Self-managed Linux or Bottlerocket node roles</td>
+									</tr>
+									<tr>
+									<td><code>EC2_WINDOWS</code></td>
+									<td>Self-managed Windows node roles</td>
+									</tr>
+									<tr>
+									<td><code>EC2</code></td>
+									<td>EKS Auto Mode custom node classes, or nodes named by instance ID</td>
+									</tr>
+									<tr>
+									<td><code>FARGATE_LINUX</code></td>
+									<td>Fargate pod execution roles</td>
+									</tr>
+									<tr>
+									<td><code>HYBRID_LINUX</code></td>
+									<td>EKS Hybrid Nodes roles</td>
+									</tr>
+									</tbody>
+									</table></div>
+									<p>Node-type entries get the right username (<code>system:node:...</code>) and groups set by EKS automatically. Managed node groups and Fargate profiles create their own entries, so you rarely write node entries by hand.</p>
+									<h5>Access policies and scopes</h5>
+									<p>An access policy is an AWS-managed set of Kubernetes RBAC rules. The four you'll use most map to Kubernetes' built-in user-facing roles:</p>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead>
+									<tr>
+									<th>Access policy</th>
+									<th>Equivalent ClusterRole</th>
+									<th>Typical scope</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr>
+									<td><code>AmazonEKSClusterAdminPolicy</code></td>
+									<td><code>cluster-admin</code></td>
+									<td>Cluster</td>
+									</tr>
+									<tr>
+									<td><code>AmazonEKSAdminPolicy</code></td>
+									<td><code>admin</code></td>
+									<td>One or more namespaces</td>
+									</tr>
+									<tr>
+									<td><code>AmazonEKSEditPolicy</code></td>
+									<td><code>edit</code></td>
+									<td>One or more namespaces</td>
+									</tr>
+									<tr>
+									<td><code>AmazonEKSViewPolicy</code></td>
+									<td><code>view</code></td>
+									<td>Cluster or namespaces</td>
+									</tr>
+									</tbody>
+									</table></div>
+									<p>There are others, such as <code>AmazonEKSAdminViewPolicy</code> (read everything, including Secrets) and policies for Auto Mode and specific AWS services; run <code>aws eks list-access-policies</code> for the full list. When you associate a policy, you give it a scope: <code>type=cluster</code> for the whole cluster, or <code>type=namespace</code> with a list of namespaces (wildcards like <code>team-a-*</code> work). Policies contain only allow rules, and you can't edit them or create your own.</p>
+									<h5>Kubernetes groups for custom permissions</h5>
+									<p>When the managed policies don't fit, attach Kubernetes group names to a <code>STANDARD</code> entry and bind those groups to your own Roles or ClusterRoles with ordinary RBAC. EKS doesn't check that the group exists; the principal simply has no rights until a binding does. Group names and custom usernames can't start with reserved prefixes such as <code>system:</code>, <code>eks:</code>, <code>aws:</code>, <code>amazon:</code> or <code>iam:</code>.</p>
+									<h5>Authorization</h5>
+									<p>On each request, the EKS authorizer checks the access policies and Kubernetes RBAC checks the groups. Either can allow; neither can deny. Permissions from both sources therefore add up.</p>
+									<p>In <code>API_AND_CONFIG_MAP</code> mode a principal without an access entry falls back to <code>aws-auth</code>; in <code>API</code> mode it is rejected outright.</p>
+									<h3 class="info-title">Why access entries are better</h3>
+									<p>Access entries fix each aws-auth problem by moving access out of the cluster and into the AWS control plane.</p>
+									<div class="table-responsive my-4"><table class="table table-bordered article-table">
+									<thead>
+									<tr>
+									<th>Concern</th>
+									<th>aws-auth ConfigMap</th>
+									<th>Access entries</th>
+									</tr>
+									</thead>
+									<tbody>
+									<tr>
+									<td>Where access lives</td>
+									<td>A YAML blob in <code>kube-system</code></td>
+									<td>Individual AWS resources in the EKS API</td>
+									</tr>
+									<tr>
+									<td>How you change it</td>
+									<td><code>kubectl edit</code> or a Kubernetes provider</td>
+									<td>AWS CLI, SDK, console, CloudFormation, Terraform, CDK</td>
+									</tr>
+									<tr>
+									<td>Who may change it</td>
+									<td>Anyone who can edit that ConfigMap</td>
+									<td>Whoever IAM allows to call <code>eks:CreateAccessEntry</code> and related actions</td>
+									</tr>
+									<tr>
+									<td>Lockout recovery</td>
+									<td>Needs the original creator's credentials</td>
+									<td>Any IAM principal with EKS permissions can recreate an entry</td>
+									</tr>
+									<tr>
+									<td>Cluster creator admin</td>
+									<td>Hidden and permanent</td>
+									<td>A visible entry you can remove, or skip with <code>bootstrapClusterCreatorAdminPermissions=false</code></td>
+									</tr>
+									<tr>
+									<td>Audit trail</td>
+									<td>Kubernetes audit log, if enabled</td>
+									<td>CloudTrail event per create, update, delete and policy association</td>
+									</tr>
+									<tr>
+									<td>Validation</td>
+									<td>None; bad YAML fails silently or breaks auth</td>
+									<td>API rejects malformed ARNs and reserved names</td>
+									</tr>
+									<tr>
+									<td>Granularity</td>
+									<td>Groups only; RBAC is up to you</td>
+									<td>Managed policies with namespace scopes, plus groups</td>
+									</tr>
+									<tr>
+									<td>IAM roles with paths</td>
+									<td>Not supported</td>
+									<td>Supported</td>
+									</tr>
+									<tr>
+									<td>IaC ordering</td>
+									<td>Needs a live kubeconfig during apply</td>
+									<td>Pure AWS API calls; no Kubernetes provider needed</td>
+									</tr>
+									</tbody>
+									</table></div>
+									<p>Three benefits matter most in practice:</p>
+									<ol class="inner-list">
+									<li><strong>No more lockouts.</strong> Access is repaired through the AWS API, so a broken mapping can't strand you outside the cluster.</li>
+									<li><strong>IAM governs cluster access.</strong> You can restrict who creates entries, require MFA, or use condition keys such as <code>eks:accessEntryType</code> and <code>eks:policyArn</code>, the same way you guard any other AWS resource.</li>
+									<li><strong>Clean infrastructure as code.</strong> Terraform and CloudFormation can create the cluster and its access in one plan, without a Kubernetes provider talking to an endpoint that doesn't exist yet.</li>
+									</ol>
+									<h3 class="info-title">Hands-on: creating access entries</h3>
+									<h5>With the AWS CLI</h5>
+									<p>Create a cluster in <code>API</code> mode without the implicit creator admin:</p>
+									<pre><code>aws eks create-cluster \
+  --name my-cluster \
+  --role-arn arn:aws:iam::111122223333:role/eks-cluster-role \
+  --resources-vpc-config subnetIds=subnet-aaa,subnet-bbb \
+  --access-config authenticationMode=API,bootstrapClusterCreatorAdminPermissions=false
+</code></pre>
+									<p>Give the platform team full admin:</p>
+									<pre><code>aws eks create-access-entry \
+  --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/platform-admins
+
+aws eks associate-access-policy \
+  --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/platform-admins \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy \
+  --access-scope type=cluster
+</code></pre>
+									<p>Give a dev team edit rights only in their own namespaces:</p>
+									<pre><code>aws eks create-access-entry \
+  --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/team-payments
+
+aws eks associate-access-policy \
+  --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/team-payments \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy \
+  --access-scope type=namespace,namespaces=payments,payments-*
+</code></pre>
+									<p>Use a custom RBAC group instead of a managed policy:</p>
+									<pre><code>aws eks create-access-entry \
+  --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/sre-oncall \
+  --kubernetes-groups sre-oncall
+</code></pre>
+									<p>Then bind <code>sre-oncall</code> in Kubernetes with a normal <code>ClusterRoleBinding</code> to whatever ClusterRole you define.</p>
+									<p>Inspect what exists:</p>
+									<pre><code>aws eks list-access-entries --cluster-name my-cluster
+aws eks list-associated-access-policies --cluster-name my-cluster \
+  --principal-arn arn:aws:iam::111122223333:role/team-payments
+</code></pre>
+									<h5>With Terraform</h5>
+									<p>The AWS provider has first-class resources, so no Kubernetes provider is needed:</p>
+									<pre><code>resource &quot;aws_eks_cluster&quot; &quot;this&quot; {
+  name     = &quot;my-cluster&quot;
+  role_arn = aws_iam_role.cluster.arn
+
+  access_config {
+    authentication_mode                         = &quot;API&quot;
+    bootstrap_cluster_creator_admin_permissions = false
+  }
+
+  vpc_config {
+    subnet_ids = var.subnet_ids
+  }
+}
+
+resource &quot;aws_eks_access_entry&quot; &quot;platform_admins&quot; {
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = aws_iam_role.platform_admins.arn
+  type          = &quot;STANDARD&quot;
+}
+
+resource &quot;aws_eks_access_policy_association&quot; &quot;platform_admins&quot; {
+  cluster_name  = aws_eks_cluster.this.name
+  principal_arn = aws_eks_access_entry.platform_admins.principal_arn
+  policy_arn    = &quot;arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy&quot;
+
+  access_scope {
+    type = &quot;cluster&quot;
+  }
+}
+</code></pre>
+									<p>The community <code>terraform-aws-modules/eks</code> module wraps the same resources in an <code>access_entries</code> map, if you already use it.</p>
+									<h5>Guarding access with IAM</h5>
+									<p>Because entries are AWS resources, IAM can restrict who grants what. This statement lets a team lead attach the Edit policy, but only inside <code>payments</code> namespaces and never cluster-wide:</p>
+									<pre><code>{
+  &quot;Effect&quot;: &quot;Allow&quot;,
+  &quot;Action&quot;: &quot;eks:AssociateAccessPolicy&quot;,
+  &quot;Resource&quot;: &quot;*&quot;,
+  &quot;Condition&quot;: {
+    &quot;StringEquals&quot;: {
+      &quot;eks:policyArn&quot;: &quot;arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy&quot;,
+      &quot;eks:accessScope&quot;: &quot;namespace&quot;
+    },
+    &quot;ForAllValues:StringLike&quot;: {
+      &quot;eks:namespaces&quot;: &quot;payments*&quot;
+    }
+  }
+}
+</code></pre>
+									<h3 class="info-title">Migrating from aws-auth</h3>
+									<p>Migration is safe to do incrementally because <code>API_AND_CONFIG_MAP</code> mode checks access entries first and falls back to the ConfigMap only when no entry matches. Nothing breaks while both exist.</p>
+									<ol class="inner-list">
+									<li>
+									<p><strong>Check prerequisites.</strong> Confirm the cluster is on a platform version that supports access entries (Kubernetes 1.23 or later at launch; every currently supported version qualifies). You need IAM permissions for <code>eks:CreateAccessEntry</code> and <code>eks:ListAccessEntries</code>, plus <code>eksctl</code> 0.215.0 or later if you use it.</p>
+									</li>
+									<li>
+									<p><strong>Switch to the hybrid mode.</strong></p>
+									<pre><code>aws eks update-cluster-config --name my-cluster \
+  --access-config authenticationMode=API_AND_CONFIG_MAP
+</code></pre>
+									<p>EKS automatically creates an access entry for the original cluster creator. Nothing else is copied over.</p>
+									</li>
+									<li>
+									<p><strong>Inventory the ConfigMap.</strong> Run <code>eksctl get iamidentitymapping --cluster my-cluster</code> or <code>kubectl -n kube-system get configmap aws-auth -o yaml</code>.</p>
+									</li>
+									<li>
+									<p><strong>Recreate each mapping as an access entry.</strong></p>
+									<ul class="inner-list">
+									<li>Principals in <code>system:masters</code> → a <code>STANDARD</code> entry with no groups, plus <code>AmazonEKSClusterAdminPolicy</code> at cluster scope. You can't reuse the <code>system:masters</code> group name.</li>
+									<li>Self-managed node roles → an <code>EC2_LINUX</code> or <code>EC2_WINDOWS</code> entry. Let EKS set the username and groups.</li>
+									<li>Managed node group and Fargate roles → check that EKS already created their entries. Don't create them by hand.</li>
+									<li>Everyone else → a <code>STANDARD</code> entry with the same username and custom groups, or a managed policy if one fits.</li>
+									</ul>
+									</li>
+									<li>
+									<p><strong>Or let eksctl do steps 3 and 4.</strong> <code>eksctl utils migrate-to-access-entry --cluster my-cluster --target-authentication-mode API_AND_CONFIG_MAP</code> converts the mappings for you. Review its output before trusting it in production.</p>
+									</li>
+									<li>
+									<p><strong>Test every principal.</strong> Assume each role and run <code>kubectl auth can-i --list</code> to confirm it has the access you expect. Allow a moment for changes to propagate; the API is eventually consistent.</p>
+									</li>
+									<li>
+									<p><strong>Empty the ConfigMap.</strong> Remove migrated mappings with <code>eksctl delete iamidentitymapping --cluster my-cluster --arn &lt;arn&gt;</code>. Remove entries EKS added for node groups and Fargate only after confirming their access entries exist, or nodes will drop out of the cluster.</p>
+									</li>
+									<li>
+									<p><strong>Switch to <code>API</code> mode.</strong> Once the ConfigMap holds nothing you need, run the same <code>update-cluster-config</code> command with <code>authenticationMode=API</code>. This step can't be undone.</p>
+									</li>
+									</ol>
+									<p>If your infrastructure code manages <code>aws-auth</code> (for example with the Kubernetes provider or older versions of the Terraform EKS module), move those definitions to <code>aws_eks_access_entry</code> resources in the same change, so the next apply doesn't re-add the mappings.</p>
+									<h3 class="info-title">Gotchas and best practices</h3>
+									<h5>Limitations to know</h5>
+									<ul class="inner-list">
+									<li><strong>Mode changes are one-way.</strong> You can't return to <code>CONFIG_MAP</code> after enabling the API, or to <code>API_AND_CONFIG_MAP</code> after switching to <code>API</code>.</li>
+									<li><strong>Recreated IAM roles don't match.</strong> An entry is tied to the role's internal ID, not just its ARN. If you delete and recreate a role with the same name, delete and recreate its access entry too.</li>
+									<li><strong>Principal and type are fixed.</strong> To change either, delete the entry and create a new one, then re-associate its policies.</li>
+									<li><strong>Managed policies are fixed.</strong> You can't edit or author access policies. Anything finer-grained goes through Kubernetes groups and your own RBAC.</li>
+									<li><strong>No deny rules.</strong> Policies and RBAC only add permissions, so least privilege means granting narrowly, not subtracting.</li>
+									<li><strong>Groups aren't validated.</strong> A typo in a group name succeeds silently and grants nothing.</li>
+									<li><strong>Service-linked roles aren't supported</strong> as access entry principals.</li>
+									</ul>
+									<h5>Best practices</h5>
+									<ul class="inner-list">
+									<li>Create new clusters in <code>API</code> mode with <code>bootstrapClusterCreatorAdminPermissions=false</code>, and grant admin to a named team role explicitly.</li>
+									<li>Map IAM roles, ideally IAM Identity Center permission-set roles, rather than IAM users.</li>
+									<li>Prefer namespace-scoped <code>AmazonEKSEditPolicy</code> or <code>AmazonEKSViewPolicy</code> for application teams; reserve <code>AmazonEKSClusterAdminPolicy</code> for a small platform role.</li>
+									<li>Use IAM condition keys (<code>eks:policyArn</code>, <code>eks:accessScope</code>, <code>eks:namespaces</code>, <code>eks:accessEntryType</code>) and SCPs to limit who can grant cluster-admin.</li>
+									<li>Manage entries in the same IaC stack as the cluster, and alert on <code>CreateAccessEntry</code> and <code>AssociateAccessPolicy</code> events in CloudTrail.</li>
+									<li>Keep a break-glass admin role with an access entry, protected by MFA, so you can always recover access through the AWS API.</li>
+									</ul>
+									<h3 class="info-title">Conclusion</h3>
+									<p>EKS checks who you are with IAM and decides what you can do with Kubernetes RBAC, so something has to connect those two worlds. For years that was the <code>aws-auth</code> ConfigMap: a single fragile file inside the cluster that IAM couldn't protect, CloudTrail couldn't see, and one typo could break.</p>
+									<p>Access entries turn that file into AWS resources. They are validated by an API, governed by IAM, recorded in CloudTrail, and declared alongside the cluster in Terraform or CloudFormation. AWS has said the ConfigMap will be removed as an authentication source in a future Kubernetes version, so migrating now avoids a forced move later. Start new clusters in <code>API</code> mode, and move existing ones through <code>API_AND_CONFIG_MAP</code> one identity at a time.</p>
+									<h3 class="info-title">Sources</h3>
+									<ul class="inner-list">
+									<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html" target="_blank" rel="noopener">Grant IAM users access to Kubernetes with EKS access entries</a> — Amazon EKS User Guide</li>
+									<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/creating-access-entries.html" target="_blank" rel="noopener">Create access entries</a> — Amazon EKS User Guide</li>
+									<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/setting-up-access-entries.html" target="_blank" rel="noopener">Change authentication mode to use access entries</a> — Amazon EKS User Guide</li>
+									<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/migrating-access-entries.html" target="_blank" rel="noopener">Migrating existing aws-auth ConfigMap entries to access entries</a> — Amazon EKS User Guide</li>
+									<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html" target="_blank" rel="noopener">Review access policy permissions</a> — Amazon EKS User Guide</li>
+									<li><a href="https://aws.amazon.com/blogs/containers/a-deep-dive-into-simplified-amazon-eks-access-management-controls" target="_blank" rel="noopener">A deep dive into simplified Amazon EKS access management controls</a> — AWS Containers Blog, Dec 2023</li>
+									<li><a href="https://eksctl.io/usage/access-entries" target="_blank" rel="noopener">EKS Access Entries</a> — eksctl documentation</li>
+									<li><a href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonelastickubernetesservice.html" target="_blank" rel="noopener">Actions, resources, and condition keys for Amazon EKS</a> — Service Authorization Reference</li>
+									</ul>
+									<div class="post-bottom-link d-flex justify-content-between">
+										<div class="block-social-links d-flex align-items-baseline">
+											<div class="element-title text-uppercase">Share:</div>
+											<ul class="list-unstyled d-flex gap-2">
+												<li>
+													<a href="#" class="btn btn-light">Linkedin</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Twitter</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Facebook</a>
+												</li>
+												<li>
+													<a href="#" class="btn btn-light">Threads</a>
+												</li>
+											</ul>
+										</div>
+									</div>
+								</div>
+							</div>
+						</article>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+	</div>
+
+	<script src="js/jquery-1.11.0.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
+		crossorigin="anonymous"></script>
+	<script src="js/plugins.js"></script>
+	<script src="js/script.js?v=20261129-3"></script>
+</body>
+
+</html>
