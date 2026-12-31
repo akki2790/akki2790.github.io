@@ -264,6 +264,8 @@ data:
       groups:
         - dev-team
 </code></pre>
+									<p>The diagram below shows where that file sits. Follow the yellow arrows to see how an admin grants access, and the white ones to see what happens when someone runs <code>kubectl</code>. The mapping is stored inside the cluster, so the only way to change it is through the cluster’s own API. (Select the diagram to open it full size.)</p>
+									<a href="images/eks-access-diagrams/aws-auth-architecture.png" target="_blank" rel="noopener" title="Open full size"><img src="images/eks-access-diagrams/aws-auth-architecture.png" alt="Architecture diagram of the aws-auth ConfigMap. The AWS cloud contains AWS services outside the cluster (EKS API, IAM, CloudTrail, STS) and the EKS cluster, which is split into a control plane run by AWS and worker nodes in your VPC. An admin grants access through the Kubernetes API server, which saves the aws-auth ConfigMap in etcd; the EKS API, IAM and CloudTrail are not involved. On a request, the API server verifies the caller's token with STS, finds the IAM ARN in aws-auth to get a username and groups, and checks RBAC. The kubelet on each node signs in the same way with the node IAM role." class="img-fluid my-4"></a>
 									<p>It worked, but it carried real operational risk:</p>
 									<ul class="inner-list">
 									<li><strong>One fragile file controls all access.</strong> A bad indent or a broken edit could cut off every human and even every node. Recovery often meant finding whoever still held the cluster creator's credentials.</li>
@@ -275,6 +277,8 @@ data:
 									</ul>
 									<h3 class="info-title">How access entries work</h3>
 									<p>Access entries split cluster access into two AWS-side objects: an <strong>access entry</strong> that says who can authenticate, and zero or more <strong>access policies</strong> (or Kubernetes groups) that say what they can do. Both live in the EKS API, not inside the cluster.</p>
+									<p>Here is the same cluster with access entries. The yellow box has moved out of the cluster and into the EKS API, so an admin never goes through the Kubernetes API to grant access, IAM checks every change and CloudTrail records it. The <code>kubectl</code> path is almost the same: only the lookup in step 3 and the authorization check in step 5 differ.</p>
+									<a href="images/eks-access-diagrams/access-entries-architecture.png" target="_blank" rel="noopener" title="Open full size"><img src="images/eks-access-diagrams/access-entries-architecture.png" alt="Architecture diagram of EKS access entries, with the same boundaries: AWS services outside the cluster, a control plane run by AWS, and worker nodes in your VPC. An admin grants access by calling the EKS API, which stores the access entries and their access policies; IAM checks the caller and CloudTrail records the change. On a request, the Kubernetes API server verifies the caller's token with STS, finds the access entry for the IAM ARN, then allows the request if either an access policy or RBAC allows it. The aws-auth ConfigMap in etcd is only a fallback in API_AND_CONFIG_MAP mode." class="img-fluid my-4"></a>
 									<h5>Authentication modes</h5>
 									<p>Every cluster has an authentication mode that decides where EKS looks up IAM principals:</p>
 									<div class="table-responsive my-4"><table class="table table-bordered article-table">
